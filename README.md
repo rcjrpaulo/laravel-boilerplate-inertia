@@ -18,7 +18,8 @@ Já vem com login, cadastro de usuários, papéis (roles) e permissões, e uma A
 | Build | Vite (`laravel-vite-plugin` 3) | 8 |
 | CSS utilitário | Tailwind CSS (`@tailwindcss/vite`) | 4 |
 | Tema do painel | AdminLTE 3 (Bootstrap 4), em `public/adminlte`, `public/plugins` e `public/dist` | 3 |
-| Testes PHP | PHPUnit | 13 |
+| Testes PHP | PHPUnit (cobertura com pcov) | 13 |
+| Testes JavaScript | Vitest + Vue Test Utils | 5 / 2 |
 | JavaScript | Node.js | 24 |
 
 As versões exatas estão em `composer.lock` e `package-lock.json`.
@@ -93,10 +94,102 @@ $ ./vendor/bin/sail npm run build
 
 ## Como testar
 
+Há duas suítes: PHP (PHPUnit) e JavaScript (Vitest + Vue Test Utils). As duas exigem **no mínimo 99% de cobertura** e falham abaixo disso.
+
 ```bash
 # testes PHP (usam SQLite em memória, não precisam de .env nem de banco)
 $ php artisan test
+
+# testes PHP com cobertura (precisa da extensão pcov); falha se linhas, métodos ou classes ficarem abaixo de 99%
+$ composer test:coverage
+
+# testes JavaScript das páginas, layouts e componentes Vue
+$ npm test
+
+# testes JavaScript com cobertura; falha se statements, branches, functions ou lines ficarem abaixo de 99%
+$ npm run test:coverage
 ```
+
+O que entra na conta da cobertura:
+
+| Suíte | Medido | Fora da conta (e por quê) |
+| --- | --- | --- |
+| PHP | tudo em `app/` e `routes/` (incluindo as closures das rotas) | nada dentro dessas pastas; `config/`, `bootstrap/`, `database/` e `public/` não são medidos por serem configuração, migrations/seeders e arquivos de terceiros |
+| JavaScript | todos os `.vue` e `.js` de `resources/js` | só `resources/js/app.js`, que apenas inicializa o Inertia |
+
+O mínimo do PHP fica em `tests/coverage-check.php` (chamado pelo script `test:coverage` do `composer.json`) e o do JavaScript em `vitest.config.js`.
+
+Sem PHP na máquina, dá para rodar a cobertura com Docker (imagem `php:8.6-cli` com as extensões `mbstring`, `pdo_sqlite` e `pcov`).
+
+## Regras de negócio
+
+Resumo do que o sistema faz hoje. Cada regra aponta para o código onde ela está.
+
+### Entrar, sair e cadastro (web)
+
+- Só quem está logado abre o dashboard e as telas de usuários e papéis. Visitante é mandado para `/login` (`routes/web.php`, grupo `auth`).
+- Quem já está logado não abre login, cadastro nem recuperação de senha: vai para o dashboard (`routes/auth.php`, middleware `guest`).
+- Login pede e-mail válido e senha. Depois de **5 tentativas erradas** com o mesmo e-mail e IP, o login fica bloqueado por um tempo, mesmo com a senha certa. Um login certo zera a contagem (`app/Http/Requests/Auth/LoginRequest.php`).
+- Depois do login a pessoa volta para a tela que tentou abrir, ou vai para o dashboard (`AuthenticatedSessionController`).
+- Cadastro pede nome (até 255 letras), e-mail válido e único, senha com no mínimo 8 caracteres e confirmação igual. Quem se cadastra recebe o papel **Cliente** e já entra logado (`RegisteredUserController`, `Role::defaultId()`).
+- "Esqueci a senha" manda um link por e-mail só para e-mails cadastrados. A nova senha precisa do token do link, ter 8 caracteres e confirmação (`PasswordResetLinkController`, `NewPasswordController`).
+- Verificação de e-mail: o link é assinado e só vale para o próprio usuário; o reenvio é limitado a 6 por minuto (`VerifyEmailController`, `routes/auth.php`).
+- Confirmar senha: confere a senha do usuário logado e guarda o horário na sessão (`ConfirmablePasswordController`).
+
+### Papéis e permissões
+
+- Todo usuário tem um papel. Cada papel tem uma lista de permissões (`app/Models/User.php`, `Role.php`, `Permission.php`).
+- As 8 permissões são: criar, ver, atualizar e deletar **usuários** (`create_users`, `read_users`, `update_users`, `delete_users`) e o mesmo para **papéis** (`create_roles`, `read_roles`, `update_roles`, `delete_roles`) (`database/seeders/PermissionSeeder.php`).
+- O seed cria o papel **Administrador** com todas as permissões e o papel **Cliente** sem nenhuma (`PermissionRoleSeeder`).
+- Cada permissão do banco vira um Gate automaticamente. O usuário passa se o papel dele tem aquela permissão. Usuário sem papel (papel deletado) não tem nenhuma permissão (`AppServiceProvider::registerPermissionGates`).
+- Quem pode o quê (`UserController` e `RoleController`):
+
+| Ação | Permissão exigida |
+| --- | --- |
+| Listar e ver usuários | `read_users` |
+| Abrir a tela de criar e criar usuário | `create_users` |
+| Abrir a tela de editar e atualizar usuário (inclusive trocar a foto pelo modal) | `update_users` |
+| Deletar usuário | `delete_users` |
+| Listar e ver papéis | `read_roles` |
+| Abrir a tela de criar e criar papel | `create_roles` |
+| Abrir a tela de editar e atualizar papel | `update_roles` |
+| Deletar papel | `delete_roles` |
+| Trocar as permissões de um papel | `delete_roles` (é assim no código original; foi mantido) |
+
+- O dashboard só exige estar logado.
+- Quem não tem a permissão volta para a tela anterior com uma mensagem de erro e nada é alterado (`app/Exceptions/Handler.php`).
+
+### Usuários
+
+- Criar usuário exige nome, e-mail, papel e senha; a foto é opcional e precisa ser um arquivo (`StoreUserRequest`).
+- Atualizar usuário aceita qualquer campo vazio (`UpdateUserRequest`). Senha vazia mantém a senha atual; sem foto nova a foto atual é mantida (`UpdateUserService`).
+- A senha é sempre guardada criptografada e nunca é enviada para a tela nem para a API (`StoreUserService`, `User::$hidden`).
+- A foto fica em `storage/app/public/files/user/{id}` e é mostrada por `/storage/...`. Ao trocar a foto, a antiga é apagada; ao deletar o usuário, a foto também é apagada (`UpdateUserService`, `DestroyUserService`, `User::getPhotoUrlAttribute`).
+- A lista de usuários filtra por nome, mostra 20 por página e aceita `items_per_page` e `pagination=0` (sem paginar) (`ListUserService`).
+- Na lista, o usuário logado não vê o botão de deletar a si mesmo (`resources/js/Pages/User/Index.vue`).
+- E-mail repetido ao criar usuário pelo painel não é validado antes: o banco recusa e a tela mostra "Oops ! Houve um problema ao tentar criar usuário".
+
+### Papéis
+
+- Criar papel exige nome e label em texto; ao atualizar os dois são opcionais (`StoreRoleRequest`, `UpdateRoleRequest`).
+- Deletar papel é "soft delete": ele some das telas, as permissões ligadas a ele são removidas e os usuários daquele papel ficam sem permissão nenhuma (`DestroyRolesService`).
+- A tela de editar papel mostra as permissões agrupadas (Usuários, Grupos) e salva exatamente as que estiverem marcadas (`RoleController::edit` e `updatePermissions`).
+- A lista de papéis filtra por label e pagina como a de usuários (`ListRolesService`).
+
+### API (`/api/auth`)
+
+- `POST /api/auth/register`: nome, e-mail válido e único e senha. Cria o usuário com o papel **Cliente** e devolve os dados dele (não devolve token).
+- `POST /api/auth/login`: e-mail e senha. Devolve um token do Sanctum. Credenciais erradas devolvem 422.
+- `GET /api/auth/user`, `POST /api/auth/logout` e `POST /api/auth/logout-all-devices` exigem o token (`Authorization: Bearer ...`). O logout apaga só o token usado; o "todos os dispositivos" apaga todos os tokens do usuário.
+- Limite de 600 requisições por minuto (`bootstrap/app.php`).
+- Erros da API sempre vêm em JSON no formato `{"error": ...}`: 401 sem token, 422 com os erros de validação, 404 para rota que não existe e 500 com "Houve um erro inesperado" para o resto (`Handler::renderForApi`).
+
+### Erros e mensagens
+
+- Na web, qualquer erro (inclusive falta de permissão e página que não existe) volta para a tela anterior com uma mensagem vermelha. Fora do ambiente local o detalhe técnico não aparece: vale a mensagem amigável do serviço ("Oops ! Houve um problema ao tentar ...") ou "Houve um erro inesperado" (`Handler::renderForWeb`).
+- Para avisar o usuário de propósito, o código lança `WebResponseNotifyClientException` (web) ou `ApiResponseNotifyClientException` (API, com o status HTTP no código da exceção).
+- Mensagens de sucesso, aviso e erro são mostradas pelo layout a partir de `session()->flash('success' | 'warning' | 'error')` (`HandleInertiaRequests`, `resources/js/Layouts/Authenticated.vue`).
+- Se `BOOTBOX_URL_API` e `BOOTBOX_TOKEN_API` estiverem preenchidos, os erros inesperados são enviados para esse serviço de monitoramento, com usuário, URL e dados da requisição. Se o serviço estiver fora do ar, o sistema segue normalmente (`StoreExceptionsService`).
 
 ## Coleção do Insomnia
 

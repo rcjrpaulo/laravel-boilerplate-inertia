@@ -78,6 +78,8 @@ class RoleController extends Controller
 
     public function destroy(Role $role)
     {
+        $this->authorize('delete_roles');
+
         (new DestroyRolesService())->run($role);
 
         session()->flash('success', 'Papel deletado com sucesso !');

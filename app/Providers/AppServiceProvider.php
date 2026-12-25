@@ -57,11 +57,10 @@ class AppServiceProvider extends ServiceProvider
 
         foreach ($permissions as $permission) {
             Gate::define($permission, function (User $user) use ($permission) {
-                if (empty($user->role->permissions->pluck('name')->toArray())) {
-                    return false;
-                }
+                // Usuário sem papel (ex.: papel deletado) não tem nenhuma permissão
+                $userPermissions = $user->role?->permissions->pluck('name')->toArray() ?? [];
 
-                return in_array($permission, $user->role->permissions->pluck('name')->toArray());
+                return in_array($permission, $userPermissions);
             });
         }
     }

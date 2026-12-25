@@ -32,10 +32,12 @@
 
 <script>
     import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
+    import BreezeNavLink from '@/Components/NavLink.vue'
 
     export default {
         components: {
             BreezeAuthenticatedLayout,
+            BreezeNavLink,
         },
     }
 </script>

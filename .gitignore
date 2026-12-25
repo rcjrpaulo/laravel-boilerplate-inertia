@@ -29,3 +29,4 @@ Thumbs.db
 /storage/debugbar
 /storage/inertia-devtools
 docker-compose.override.yml
+/storage/coverage

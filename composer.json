@@ -60,6 +60,11 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
+        "test:coverage": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php -d pcov.enabled=1 -d pcov.directory=. -d pcov.exclude=\"~(vendor|node_modules|storage|public)/~\" vendor/bin/phpunit --coverage-text --coverage-clover=storage/coverage/clover.xml @no_additional_args",
+            "@php tests/coverage-check.php storage/coverage/clover.xml 99 @no_additional_args"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

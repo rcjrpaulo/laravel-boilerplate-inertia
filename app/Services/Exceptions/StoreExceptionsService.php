@@ -3,6 +3,7 @@
 namespace App\Services\Exceptions;
 
 use Illuminate\Support\Facades\Http;
+use Throwable;
 
 class StoreExceptionsService
 {
@@ -19,8 +20,13 @@ class StoreExceptionsService
             return null;
         }
 
-        return Http::withHeaders(['accessToken' => $token])
-            ->asJson()
-            ->post($url.'/exceptions', $data);
+        try {
+            return Http::withHeaders(['accessToken' => $token])
+                ->asJson()
+                ->post($url.'/exceptions', $data);
+        } catch (Throwable) {
+            // Bootbox fora do ar não pode impedir a resposta de erro da aplicação
+            return null;
+        }
     }
 }

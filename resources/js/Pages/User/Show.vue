@@ -24,7 +24,7 @@
                 <div class="card-body">
                   <center>
                     <img
-                        :src="user.photo ? `/${user.photo}` : '/images/profile.png'"
+                        :src="user.photo_url || '/images/profile.png'"
                         class="img-circle elevation-2"
                         alt="User Image"
                         width="150"
@@ -44,7 +44,7 @@
 
                     <div class="form-group">
                         <label for="role_id">Papel</label>
-                        <input disabled="disabled" class="form-control" id="role_id" name="role_id" :value="user.role.label">
+                        <input disabled="disabled" class="form-control" id="role_id" name="role_id" :value="user.role?.label">
                     </div>
                 </div>
 

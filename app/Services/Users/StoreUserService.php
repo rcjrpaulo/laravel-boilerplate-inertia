@@ -16,6 +16,9 @@ class StoreUserService
 
         $data['password'] = bcrypt($data['password']);
 
+        // O arquivo enviado é salvo logo abaixo; a coluna photo só recebe o caminho final
+        unset($data['photo']);
+
         $user = User::create($data);
 
         if (request()->hasFile('photo') && request()->file('photo')->isValid()) {

@@ -48,6 +48,7 @@ class User extends Authenticatable
     
     protected $appends = [
         'created_at_label',
+        'photo_url',
     ];
 
     /**
@@ -81,5 +82,17 @@ class User extends Authenticatable
         }
 
         return $this->created_at->format('d/m/Y H:i');
+    }
+
+    /**
+     * Endereço público da foto de perfil (null quando o usuário não tem foto).
+     */
+    public function getPhotoUrlAttribute()
+    {
+        if (empty($this->photo)) {
+            return null;
+        }
+
+        return Storage::url($this->photo);
     }
 }

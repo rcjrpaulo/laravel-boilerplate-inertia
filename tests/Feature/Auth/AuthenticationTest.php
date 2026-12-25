@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Auth;
 
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -43,6 +45,72 @@ class AuthenticationTest extends TestCase
             ->assertSessionHasErrors(['email' => __('auth.failed')]);
 
         $this->assertGuest();
+    }
+
+    public function test_login_valida_os_campos(): void
+    {
+        $this->post('/login', [])->assertSessionHasErrors(['email', 'password']);
+        $this->post('/login', ['email' => 'nao-e-email', 'password' => 'x'])->assertSessionHasErrors(['email']);
+
+        $this->assertGuest();
+    }
+
+    public function test_lembrar_de_mim_grava_o_token_de_lembranca(): void
+    {
+        $this->admin()->forceFill(['remember_token' => null])->save();
+
+        $this->post('/login', ['email' => 'admin@admin.com', 'password' => 'admin', 'remember' => true])
+            ->assertRedirect('/dashboard');
+
+        $this->assertNotNull($this->admin()->remember_token);
+    }
+
+    public function test_login_e_bloqueado_depois_de_cinco_tentativas_erradas(): void
+    {
+        Event::fake([Lockout::class]);
+
+        foreach (range(1, 5) as $tentativa) {
+            $this->post('/login', ['email' => 'admin@admin.com', 'password' => 'errada'])
+                ->assertSessionHasErrors(['email' => __('auth.failed')]);
+        }
+
+        Event::assertNotDispatched(Lockout::class);
+
+        // Na sexta tentativa nem a senha certa entra: é preciso esperar
+        $response = $this->post('/login', ['email' => 'admin@admin.com', 'password' => 'admin']);
+
+        $response->assertSessionHasErrors(['email']);
+        $this->assertStringContainsString('Muitas tentativas de login', session('errors')->first('email'));
+        $this->assertGuest();
+        Event::assertDispatched(Lockout::class);
+    }
+
+    public function test_login_certo_zera_a_contagem_de_tentativas(): void
+    {
+        foreach (range(1, 4) as $tentativa) {
+            $this->post('/login', ['email' => 'admin@admin.com', 'password' => 'errada']);
+        }
+
+        $this->post('/login', ['email' => 'admin@admin.com', 'password' => 'admin'])->assertRedirect('/dashboard');
+        $this->post('/logout');
+
+        foreach (range(1, 4) as $tentativa) {
+            $this->post('/login', ['email' => 'admin@admin.com', 'password' => 'errada'])
+                ->assertSessionHasErrors(['email' => __('auth.failed')]);
+        }
+    }
+
+    public function test_usuario_logado_nao_ve_a_tela_de_login(): void
+    {
+        $this->actingAs($this->admin())->get('/login')->assertRedirect('/dashboard');
+    }
+
+    public function test_login_volta_para_a_tela_que_o_visitante_tentou_abrir(): void
+    {
+        $this->get('/users')->assertRedirect('/login');
+
+        $this->post('/login', ['email' => 'admin@admin.com', 'password' => 'admin'])
+            ->assertRedirect('/users');
     }
 
     public function test_usuario_faz_logout(): void

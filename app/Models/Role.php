@@ -11,6 +11,12 @@ class Role extends Model
 {
     use SoftDeletes;
     use HasFactory;
+
+    /**
+     * Papel dado a quem se cadastra sozinho (tela de registro e API).
+     */
+    public const DEFAULT_NAME = 'client';
+
     protected $table = 'roles';
 
     protected $fillable = [
@@ -31,6 +37,14 @@ class Role extends Model
     public function users()
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * Id do papel padrão (null se ele ainda não existir no banco).
+     */
+    public static function defaultId(): ?int
+    {
+        return static::where('name', self::DEFAULT_NAME)->value('id');
     }
 
     /**

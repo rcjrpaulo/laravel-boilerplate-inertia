@@ -26,7 +26,7 @@
                         <div class="rounded-full w-40 h-40">
                             <img
                                 v-if="!url"
-                                :src="user.photo ? '/' + user.photo : '/images/profile.png'"
+                                :src="user.photo_url || '/images/profile.png'"
                                 class="img-circle elevation-2 object-cover"
                                 alt="User Image"
                                 width="150"

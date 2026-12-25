@@ -103,8 +103,9 @@ class Handler
             return response()->json(['error' => $e->getMessage()], 500);
         }
 
-        $statusCode = ! empty($e->getCode()) ? $e->getCode() : 500;
-        $statusCode = $statusCode > 500 ? 500 : $statusCode;
+        // O código da exceção só vira status HTTP quando é um código de erro válido (400 a 500)
+        $code = $e->getCode();
+        $statusCode = is_int($code) && $code >= 400 && $code <= 500 ? $code : 500;
 
         return response()->json([
             'error' => $request->get('unexpected_error_message', 'Houve um erro inesperado'),

@@ -22,6 +22,9 @@ class UpdateUserService
             if ($user->photo && Storage::exists($user->photo)) {
                 Storage::delete($user->photo);
             }
+        } else {
+            // Sem foto nova, mantém a foto atual
+            unset($data['photo']);
         }
 
         if (Arr::get($data, 'password', false)) {
