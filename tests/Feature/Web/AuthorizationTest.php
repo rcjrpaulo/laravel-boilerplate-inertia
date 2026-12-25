@@ -34,7 +34,7 @@ class AuthorizationTest extends TestCase
             'tela editar papel' => ['get', '/roles/1/edit', 'update_roles'],
             'atualizar papel' => ['put', '/roles/1', 'update_roles'],
             'deletar papel' => ['delete', '/roles/2', 'delete_roles'],
-            'atualizar permissões do papel' => ['post', '/roles/update-permissions/2', 'delete_roles'],
+            'atualizar permissões do papel' => ['post', '/roles/update-permissions/2', 'update_roles'],
         ];
     }
 

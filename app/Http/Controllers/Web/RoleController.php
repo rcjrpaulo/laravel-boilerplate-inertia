@@ -89,7 +89,7 @@ class RoleController extends Controller
 
     public function updatePermissions(Role $role)
     {
-        $this->authorize('delete_roles');
+        $this->authorize('update_roles');
 
         $role->permissions()->sync(request()->get('permissions', []));
 

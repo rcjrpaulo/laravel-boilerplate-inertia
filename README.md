@@ -154,7 +154,7 @@ Resumo do que o sistema faz hoje. Cada regra aponta para o código onde ela est�
 | Abrir a tela de criar e criar papel | `create_roles` |
 | Abrir a tela de editar e atualizar papel | `update_roles` |
 | Deletar papel | `delete_roles` |
-| Trocar as permissões de um papel | `delete_roles` (é assim no código original; foi mantido) |
+| Trocar as permissões de um papel | `update_roles` |
 
 - O dashboard só exige estar logado.
 - Quem não tem a permissão volta para a tela anterior com uma mensagem de erro e nada é alterado (`app/Exceptions/Handler.php`).
