@@ -137,8 +137,8 @@
 </template>
 
 <script>
-import Pagination from "@/Shared/Pagination";
-import BreezeAuthenticatedLayout from '@/Layouts/Authenticated'
+import Pagination from "@/Shared/Pagination.vue";
+import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
 
 export default {
   props: {

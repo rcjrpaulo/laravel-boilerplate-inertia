@@ -22,8 +22,8 @@ class RoleFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->name,
-            'label' => $this->faker->word,
+            'name' => fake()->name(),
+            'label' => fake()->word(),
         ];
     }
 }

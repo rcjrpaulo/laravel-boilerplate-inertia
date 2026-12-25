@@ -3,154 +3,130 @@
 namespace App\Exceptions;
 
 use App\Services\Exceptions\StoreExceptionsService;
-use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
-class Handler extends ExceptionHandler
+/**
+ * Tratamento central de erros da aplicação.
+ *
+ * É registrado em bootstrap/app.php (withExceptions) e concentra as regras
+ * de como cada erro é devolvido para a API (JSON) e para a web (flash + voltar).
+ */
+class Handler
 {
     /**
-     * A list of the exception types that are not reported.
+     * Exceções "esperadas": não são enviadas ao Bootbox quando renderizadas.
      *
-     * @var array
+     * @var array<int, class-string<Throwable>>
      */
-    protected $dontReport = [
-        'Illuminate\Validation\ValidationException',
-        'Illuminate\Auth\Access\AuthorizationException',
-        'Symfony\Component\HttpKernel\Exception\NotFoundHttpException',
-        'Symfony\Component\HttpKernel\Exception\HttpException',
-        'Illuminate\Auth\AuthenticationException',
-        'Illuminate\Session\TokenMismatchException',
-        'Illuminate\Database\Eloquent\ModelNotFoundException',
-        'Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException',
-        'App\Exceptions\ApiResponseNotifyClientException',
-        'App\Exceptions\ContinueGatewaysLoopException',
+    protected array $dontReport = [
+        ValidationException::class,
+        AuthorizationException::class,
+        NotFoundHttpException::class,
+        HttpException::class,
+        AuthenticationException::class,
+        TokenMismatchException::class,
+        ModelNotFoundException::class,
+        MethodNotAllowedHttpException::class,
+        ApiResponseNotifyClientException::class,
     ];
 
     /**
-     * A list of the inputs that are never flashed for validation exceptions.
-     *
-     * @var array
+     * Registra os callbacks de report/render no handler do framework.
      */
-    protected $dontFlash = [
-        'current_password',
-        'password',
-        'password_confirmation',
-    ];
-
-    /**
-     * @param  \Throwable  $e
-     *
-     * @throws \Throwable
-     */
-    public function report(Throwable $e)
+    public function __invoke(Exceptions $exceptions): void
     {
-        if (!in_array(get_class($e), $this->dontReport) && app()->runningInConsole()) {
+        $exceptions->dontReport(ApiResponseNotifyClientException::class);
+
+        $exceptions->report(function (Throwable $e): void {
+            if (app()->runningInConsole()) {
+                $this->storeExceptionInBootbox($e);
+            }
+        });
+
+        $exceptions->render(fn (Throwable $e, Request $request) => $this->render($e, $request));
+    }
+
+    /**
+     * Converte a exceção em resposta. Retornar null deixa o framework tratar
+     * (validação e autenticação na web).
+     */
+    public function render(Throwable $e, Request $request): ?Response
+    {
+        $isApi = $request->is('api/*');
+        $handledByFramework = $e instanceof ValidationException || $e instanceof AuthenticationException;
+
+        if (! in_array(get_class($e), $this->dontReport, true) || (! $isApi && $handledByFramework)) {
             $this->storeExceptionInBootbox($e);
         }
 
-        parent::report($e);
+        if ($isApi) {
+            return $this->renderForApi($e, $request);
+        }
+
+        if ($handledByFramework) {
+            return null;
+        }
+
+        return $this->renderForWeb($e, $request);
     }
 
-    /**
-     * Register the exception handling callbacks for the application.
-     *
-     * @return void
-     */
-    public function register()
+    protected function renderForApi(Throwable $e, Request $request): Response
     {
-        $this->renderable(function (\Exception $e, $request) {
-            $exceptionClass = get_class($e);
-            if (!in_array($exceptionClass, $this->dontReport)) {
-                $this->storeExceptionInBootbox($e);
-            }
+        if ($e instanceof AuthenticationException) {
+            return response()->json(['error' => $e->getMessage()], 401);
+        }
 
-            $unexpectedErrorMessage = app()->environment() == 'local' ? $e->getMessage() : 'Houve um erro inesperado';
-            if ($request->is('api/*')) {
-                if ($exceptionClass == 'Illuminate\Auth\AuthenticationException') {
-                    return response()->json(['error' => $e->getMessage()], 401);
-                }
+        if ($e instanceof ValidationException) {
+            return response()->json(['error' => $e->errors()], $e->status);
+        }
 
-                if ($exceptionClass == 'Illuminate\Validation\ValidationException') {
-                    return response()->json(['error' => $e->errors()], $e->status);
-                }
+        if ($e instanceof NotFoundHttpException) {
+            return response()->json(['error' => 'Not found'], 404);
+        }
 
-                if ($exceptionClass == 'Symfony\Component\HttpKernel\Exception\NotFoundHttpException') {
-                    return response()->json(['error' => 'Not found'], 404);
-                }
+        if ($e instanceof ApiResponseNotifyClientException) {
+            return response()->json(['error' => $e->getMessage()], $e->getCode());
+        }
 
-                if ($exceptionClass == 'App\Exceptions\ApiResponseNotifyClientException') {
-                    return response()->json(['error' => $e->getMessage()], $e->getCode());
-                }
+        if (app()->environment() == 'local') {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
 
-                $statusCode = method_exists($e, 'getCode') && !empty($e->getCode()) ? $e->getCode() : 500;
-                $statusCode = $statusCode > 500 ? 500 : $statusCode;
+        $statusCode = ! empty($e->getCode()) ? $e->getCode() : 500;
+        $statusCode = $statusCode > 500 ? 500 : $statusCode;
 
-                if (app()->environment() == 'local') {
-                    return response()->json(['error' => $e->getMessage()], 500);
-                }
-
-                return response()->json(['error' => request()->get('unexpected_error_message',
-                    $unexpectedErrorMessage)], $statusCode);
-            }
-
-
-            if ($exceptionClass == 'App\Exceptions\WebResponseNotifyClientException') {
-                session()->flash('error', $e->getMessage());
-            }
-
-            if ($exceptionClass != 'Illuminate\Validation\ValidationException' && $exceptionClass != 'Illuminate\Auth\AuthenticationException') {
-
-                if ($exceptionClass != 'App\Exceptions\WebResponseNotifyClientException') {
-                    session()->flash('error', request()->get('unexpected_error_message',
-                        $unexpectedErrorMessage));
-                }
-
-                return back();
-            }
-        });
-
-        $this->renderable(function (Throwable $e) {
-
-            $this->storeExceptionInBootbox($e);
-            $exceptionClass = get_class($e);
-
-            $unexpectedErrorMessage = app()->environment() == 'local' ? $e->getMessage() : 'Houve um erro inesperado';
-            if (request()->is('api/*')) {
-                $statusCode = method_exists($e, 'getCode') && !empty($e->getCode()) ? $e->getCode() : 500;
-                $statusCode = $statusCode > 500 ? 500 : $statusCode;
-
-                if ($exceptionClass == 'App\Exceptions\ApiResponseNotifyClientException') {
-                    return response()->json(['error' => $e->getMessage()], $e->getCode());
-                }
-
-                if (app()->environment() == 'local') {
-                    return response()->json(['error' => $e->getMessage()], 500);
-                }
-
-                return response()->json(['error' => request()->get('unexpected_error_message',
-                    $unexpectedErrorMessage)], $statusCode);
-            }
-
-            if ($exceptionClass == 'App\Exceptions\WebResponseNotifyClientException') {
-                session()->flash('error', $e->getMessage());
-            }
-
-            if ($exceptionClass != 'Illuminate\Validation\ValidationException' && $exceptionClass != 'Illuminate\Auth\AuthenticationException') {
-
-                if ($exceptionClass != 'App\Exceptions\WebResponseNotifyClientException') {
-                    session()->flash('error', request()->get('unexpected_error_message',
-                        $unexpectedErrorMessage));
-                }
-
-                return back();
-            }
-        });
+        return response()->json([
+            'error' => $request->get('unexpected_error_message', 'Houve um erro inesperado'),
+        ], $statusCode);
     }
 
-    /**
-     * @param  \Exception  $e
-     */
-    public function storeExceptionInBootbox(\Throwable $e): void
+    protected function renderForWeb(Throwable $e, Request $request): Response
+    {
+        if ($e instanceof WebResponseNotifyClientException) {
+            session()->flash('error', $e->getMessage());
+
+            return back();
+        }
+
+        $unexpectedErrorMessage = app()->environment() == 'local' ? $e->getMessage() : 'Houve um erro inesperado';
+
+        session()->flash('error', $request->get('unexpected_error_message', $unexpectedErrorMessage));
+
+        return back();
+    }
+
+    public function storeExceptionInBootbox(Throwable $e): void
     {
         $systemsErrorsData = [
             'sistema' => 'frances_checkout',
@@ -164,6 +140,6 @@ class Handler extends ExceptionHandler
             'trace' => $e->getTraceAsString() ?? 'trace not found',
         ];
 
-        (new StoreExceptionsService())->run($systemsErrorsData);
+        (new StoreExceptionsService)->run($systemsErrorsData);
     }
 }

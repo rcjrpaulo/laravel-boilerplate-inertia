@@ -6,14 +6,21 @@ use Illuminate\Support\Facades\Http;
 
 class StoreExceptionsService
 {
+    /**
+     * Envia os dados do erro para a API do Bootbox (monitoramento).
+     * Sem BOOTBOX_URL_API/BOOTBOX_TOKEN_API no .env nada é enviado.
+     */
     public function run($data)
     {
-        if (empty(env('BOOTBOX_URL_API')) || empty(env('BOOTBOX_TOKEN_API'))) {
+        $url = config('services.bootbox.url');
+        $token = config('services.bootbox.token');
+
+        if (empty($url) || empty($token)) {
             return null;
         }
 
-        return Http::withHeaders(['accessToken' => env('BOOTBOX_TOKEN_API')])
+        return Http::withHeaders(['accessToken' => $token])
             ->asJson()
-            ->post(env('BOOTBOX_URL_API') . '/exceptions', $data);
+            ->post($url.'/exceptions', $data);
     }
 }

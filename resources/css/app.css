@@ -1,3 +1,25 @@
-@import 'tailwindcss/base';
-@import 'tailwindcss/components';
-@import 'tailwindcss/utilities';
+/*
+ * Tailwind CSS 4 junto com o AdminLTE 3 (Bootstrap 4), que é carregado antes por <link> em app.blade.php.
+ *
+ * - O reset do Tailwind (preflight) e o plugin de formulários ficam em camadas (@layer): assim o
+ *   CSS do AdminLTE/Bootstrap, que não usa camadas, sempre vence e o painel mantém o visual do tema.
+ * - As classes utilitárias ficam fora de camadas, como no Tailwind 2/3: valem a ordem e a
+ *   especificidade normais do CSS (este arquivo vem depois do AdminLTE).
+ * - source(none) + @source: só os arquivos do projeto são lidos para gerar classes. Sem isso o
+ *   Tailwind varreria os assets de terceiros em public/ e criaria classes que colidem com o Bootstrap.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' source(none);
+
+@plugin '@tailwindcss/forms';
+
+@source '../views';
+@source '../js';
+
+@theme {
+    --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}

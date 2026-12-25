@@ -15,7 +15,7 @@ class DestroyUserService
             'unexpected_error_message' => 'Oops ! Houve um problema ao tentar deletar usuário',
         ]);
 
-        if (Storage::exists($user->photo)) {
+        if ($user->photo && Storage::exists($user->photo)) {
             Storage::delete($user->photo);
         }
 

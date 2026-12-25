@@ -24,14 +24,14 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->name,
-            'email' => $this->faker->safeEmail,
+            'name' => fake()->name(),
+            'email' => fake()->unique()->safeEmail(),
             'role_id' => Role::first()->id ?? Role::factory()->create(),
             'photo' => null,
-            'email_verified_at' => $this->faker->dateTime(),
-            'password' => bcrypt($this->faker->password),
+            'email_verified_at' => fake()->dateTime(),
+            'password' => bcrypt(fake()->password()),
             'remember_token' => Str::random(10),
-            'deleted_at' => $this->faker->dateTime(),
+            'deleted_at' => fake()->dateTime(),
         ];
     }
 }

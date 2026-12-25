@@ -4,19 +4,23 @@ namespace Tests\Feature\Web;
 
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class UserControllerTest extends TestCase
 {
-    use DatabaseMigrations;
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs($this->admin());
+    }
 
     /*
      * CREATE
      * */
 
-    /** @test */
-    public function criar_usuario()
+    public function test_criar_usuario(): void
     {
         $this->assertDatabaseCount('users', 2);
 
@@ -39,32 +43,40 @@ class UserControllerTest extends TestCase
      * READ - List
      * */
 
-    /** @test */
-    public function listar_usuarios()
+    public function test_listar_usuarios(): void
     {
         $this->get(route('users.index'))
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('User/Index')
+                ->has('users.data', 2)
+                ->where('users.data.0.email', 'admin@admin.com')
+                ->where('users.data.0.role.label', 'Administrador')
+            );
     }
 
     /*
      * READ - Show
      * */
 
-    /** @test */
-    public function mostrar_usuario()
+    public function test_mostrar_usuario(): void
     {
         $usuario = User::factory()->create();
 
         $this->get(route('users.show', $usuario))
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('User/Show')
+                ->where('user.id', $usuario->id)
+                ->where('user.role.id', $usuario->role_id)
+            );
     }
 
     /*
      * UPDATE
      * */
 
-    /** @test */
-    public function atualizar_usuario()
+    public function test_atualizar_usuario(): void
     {
         $usuario = User::factory()->create(['name' => 'old name']);
 
@@ -88,8 +100,7 @@ class UserControllerTest extends TestCase
      * DELETE
      * */
 
-    /** @test */
-    public function deletar_usuario()
+    public function test_deletar_usuario(): void
     {
         $usuario = User::factory()->create();
 

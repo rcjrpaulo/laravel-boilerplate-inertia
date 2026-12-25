@@ -19,7 +19,7 @@ class UpdateUserService
         if (request()->hasFile('photo') && request()->file('photo')->isValid()) {
             $photo = request()->photo->store("files/user/{$user->id}");
             $data['photo'] = $photo;
-            if (Storage::exists($user->photo)) {
+            if ($user->photo && Storage::exists($user->photo)) {
                 Storage::delete($user->photo);
             }
         }

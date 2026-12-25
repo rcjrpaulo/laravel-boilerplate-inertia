@@ -2,49 +2,67 @@
 
 namespace App\Providers;
 
+use App\Models\Permission;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
-use Inertia\Inertia;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
-        Inertia::share('flash', function() {
-            return [
-                'success' => session()->get('success'),
-                'warning' => session()->get('warning'),
-                'error' => session()->get('error'),
-            ];
-        });
-        
-        $this->publishes(
-            [
-                __DIR__ . '/pt_BR.json' => resource_path('lang/pt_BR.json'),
-                __DIR__ . '/pt_BR' => resource_path('lang/pt_BR')
-            ],
-            'laravel-pt-br-localization'
-        );
+        //
     }
 
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
-        Model::preventLazyLoading(! app()->isProduction());
-    
+        // Gera erro ao acessar relacionamento sem eager loading (fora de produção)
+        Model::preventLazyLoading(! $this->app->isProduction());
+
         Paginator::useBootstrap();
-    
+
         // Tradução de data Carbon - Está obtendo direto de config/app.php
-        \Carbon\Carbon::setLocale($this->app->getLocale());
+        Carbon::setLocale($this->app->getLocale());
+
+        $this->registerPermissionGates();
+    }
+
+    /**
+     * Cria um Gate para cada permissão da tabela permissions
+     * (usado por $this->authorize('nome_da_permissao') e @can).
+     */
+    public function registerPermissionGates(): void
+    {
+        try {
+            if (! Schema::hasTable('permissions')) {
+                return;
+            }
+
+            $permissions = Permission::get(['name'])->pluck('name')->toArray();
+        } catch (Throwable) {
+            // Banco ainda não configurado/acessível (ex.: composer install antes do .env)
+            return;
+        }
+
+        foreach ($permissions as $permission) {
+            Gate::define($permission, function (User $user) use ($permission) {
+                if (empty($user->role->permissions->pluck('name')->toArray())) {
+                    return false;
+                }
+
+                return in_array($permission, $user->role->permissions->pluck('name')->toArray());
+            });
+        }
     }
 }

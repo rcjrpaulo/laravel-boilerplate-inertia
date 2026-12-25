@@ -1,20 +1,17 @@
-require('./bootstrap');
+import { createInertiaApp, Link } from '@inertiajs/vue3';
+import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
-// Import modules...
-import { createApp, h } from 'vue';
-import { createInertiaApp } from '@inertiajs/inertia-vue3';
-import { InertiaProgress } from '@inertiajs/progress';
-
-const el = document.getElementById('app');
-
+// As páginas (resources/js/Pages/**/*.vue) são resolvidas pelo plugin @inertiajs/vite.
 createInertiaApp({
-    resolve: (name) => require(`./Pages/${name}`),
-    setup({ el, app, props, plugin }) {
-        createApp({ render: () => h(app, props) })
-            .mixin({ methods: { route } })
-            .use(plugin)
-            .mount(el);
+    pages: './Pages',
+    progress: {
+        color: '#4B5563',
+    },
+    withApp(app) {
+        app
+            // route() nos templates e em this.route() (as rotas vêm da diretiva @routes)
+            .use(ZiggyVue)
+            // <inertia-link> disponível em todos os componentes
+            .component('InertiaLink', Link);
     },
 });
-
-InertiaProgress.init({ color: '#4B5563' });

@@ -36,7 +36,7 @@
     <!-- Fonts -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap">
 
-    <link rel="stylesheet" href="{{ mix('css/app.css') }}">
+    @vite('resources/css/app.css')
     @stack('css')
 
 </head>
@@ -58,7 +58,7 @@
     </footer>
 </div>
 
-<script src="{{ mix('js/app.js') }}"></script>
+@vite('resources/js/app.js')
 
 <!-- Admin LTE 3 JS Dependencies -->
 <script src="{{asset('plugins/jquery/jquery.min.js')}}" defer></script>

@@ -80,16 +80,59 @@
         <footer class="main-footer text-center"><span class="text-muted"><span>Feito com muito</span> <span><i class="fa fa-heart text-danger"></i></span> <span>pela <a href="http://www.agily.com.br" target="_blank">Agily Tecnologia</a></span></span></footer>
         <div id="sidebar-overlay"></div>
       </div>
+
+      <!-- Modal Atualizar User Photo (formulário comum, fora do Inertia) -->
+      <div class="modal fade" id="userPhotoModal" tabindex="-1" role="dialog" aria-labelledby="userPhotoModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="userPhotoModalLabel">Atualizar Foto de Perfil</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <form :action="route('users.update', $page.props.auth.user.id)" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="_token" :value="$page.props.csrf_token">
+              <input type="hidden" name="_method" value="PUT">
+
+              <div class="modal-body">
+                <div class="row">
+                  <div class="col-12 my-2">
+                    <span>Foto atual</span>
+                  </div>
+
+                  <div class="col-12 my-2">
+                    <div class="image">
+                      <img width="30" :src="$page.props.auth.user.photo ? `/${$page.props.auth.user.photo}` : '/images/profile.png'" alt="User Image" class="img-circle elevation-2">
+                    </div>
+                  </div>
+
+                  <div class="col-12 my-2">
+                    <input type="file" name="photo" class="form-control" required>
+                  </div>
+
+                  <div class="col-12 my-2">
+                    <button type="submit" class="btn btn-success">Atualizar foto</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 </template>
 
 <script>
-    import BreezeApplicationLogo from '@/Components/ApplicationLogo'
-    import BreezeDropdown from '@/Components/Dropdown'
-    import BreezeDropdownLink from '@/Components/DropdownLink'
-    import BreezeNavLink from '@/Components/NavLink'
-    import BreezeResponsiveNavLink from '@/Components/ResponsiveNavLink'
-    import BreezeValidationErrors from '@/Components/ValidationErrors'
+    import BreezeApplicationLogo from '@/Components/ApplicationLogo.vue'
+    import BreezeDropdown from '@/Components/Dropdown.vue'
+    import BreezeDropdownLink from '@/Components/DropdownLink.vue'
+    import BreezeNavLink from '@/Components/NavLink.vue'
+    import BreezeResponsiveNavLink from '@/Components/ResponsiveNavLink.vue'
+    import BreezeValidationErrors from '@/Components/ValidationErrors.vue'
 
     export default {
         components: {

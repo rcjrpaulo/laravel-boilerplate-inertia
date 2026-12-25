@@ -2,39 +2,45 @@
 
 namespace Tests;
 
-use App\Models\Permission;
 use App\Models\User;
-use Faker\Factory;
+use App\Providers\AppServiceProvider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 
 abstract class TestCase extends BaseTestCase
 {
-    use CreatesApplication;
+    use RefreshDatabase;
 
-    protected $faker;
+    /**
+     * Roda o DatabaseSeeder (papéis, permissões e usuários admin/client) após as migrations.
+     */
+    protected bool $seed = true;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
-        $this->faker = Factory::create();
 
-        // Run the DatabaseSeeder...
-        $this->seed();
+        $this->withoutVite();
 
-        // user admin autenticado
-        $this->actingAs(User::where('email', 'admin@admin.com')->first());
+        // Os Gates de permissão são criados no boot da aplicação a partir da tabela
+        // "permissions". Nos testes o banco só existe depois das migrations/seeds,
+        // por isso registramos novamente aqui (mesma regra usada em produção).
+        $this->app->getProvider(AppServiceProvider::class)->registerPermissionGates();
+    }
 
-        //gates
-        if (Schema::hasTable('permissions')) {
-            $permissions = Permission::get(['name'])->pluck('name')->toArray();
+    /**
+     * Usuário com o papel "admin" (possui todas as permissões).
+     */
+    protected function admin(): User
+    {
+        return User::where('email', 'admin@admin.com')->firstOrFail();
+    }
 
-            foreach ($permissions as $permission) {
-                Gate::define($permission, function ($user) use ($permission) {
-                    return true;
-                });
-            }
-        }
+    /**
+     * Usuário com o papel "client" (não possui nenhuma permissão).
+     */
+    protected function client(): User
+    {
+        return User::where('email', 'client@client.com')->firstOrFail();
     }
 }
