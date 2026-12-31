@@ -1,18 +1,8 @@
 /*
- * Tailwind CSS 4 junto com o AdminLTE 3 (Bootstrap 4), que é carregado antes por <link> em app.blade.php.
- *
- * - O reset do Tailwind (preflight) e o plugin de formulários ficam em camadas (@layer): assim o
- *   CSS do AdminLTE/Bootstrap, que não usa camadas, sempre vence e o painel mantém o visual do tema.
- * - As classes utilitárias ficam fora de camadas, como no Tailwind 2/3: valem a ordem e a
- *   especificidade normais do CSS (este arquivo vem depois do AdminLTE).
- * - source(none) + @source: só os arquivos do projeto são lidos para gerar classes. Sem isso o
- *   Tailwind varreria os assets de terceiros em public/ e criaria classes que colidem com o Bootstrap.
+ * Todo o visual vem do Tailwind CSS 4 (sem Bootstrap nem outro tema).
+ * source(none) + @source: só os arquivos do projeto são lidos para gerar classes.
  */
-@layer theme, base, components, utilities;
-
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/preflight.css' layer(base);
-@import 'tailwindcss/utilities.css' source(none);
+@import 'tailwindcss' source(none);
 
 @plugin '@tailwindcss/forms';
 
@@ -22,4 +12,35 @@
 @theme {
     --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* Peças repetidas nas telas do painel. O que aparece uma vez só fica nas classes do próprio template. */
+@layer components {
+    .btn {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600;
+    }
+
+    .btn-primary {
+        @apply bg-indigo-600 text-white hover:bg-indigo-700;
+    }
+
+    .btn-secondary {
+        @apply bg-white text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50;
+    }
+
+    .btn-icon {
+        @apply inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-gray-500 transition focus-visible:outline-2 focus-visible:outline-indigo-600;
+    }
+
+    .field-label {
+        @apply mb-1 block text-sm font-medium text-gray-700;
+    }
+
+    .field {
+        @apply block w-full rounded-lg border-gray-300 text-sm shadow-xs focus:border-indigo-500 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-600;
+    }
+
+    .field-file {
+        @apply block w-full cursor-pointer rounded-lg text-sm text-gray-600 ring-1 ring-gray-300 ring-inset file:mr-4 file:cursor-pointer file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100;
+    }
 }

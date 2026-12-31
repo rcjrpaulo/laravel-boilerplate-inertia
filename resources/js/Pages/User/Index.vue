@@ -1,142 +1,73 @@
 <template>
-  <breeze-authenticated-layout>
-    <template #header>
-      <!-- Content Header (Page header) -->
-      <div class="content-header">
-        <div class="container-fluid">
-          <div class="row mb-2">
-            <div class="col-sm-6"></div>
-            <!-- /.col -->
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-right">
-                <li class="breadcrumb-item">
-                  <a href="javascript:void(0)">Home</a>
-                </li>
-                <li class="breadcrumb-item active">Usuários</li>
-              </ol>
-            </div>
-            <!-- /.col -->
-          </div>
-          <!-- /.row -->
-        </div>
-        <!-- /.container-fluid -->
-      </div>
-      <!-- /.content-header -->
-    </template>
+    <breeze-authenticated-layout>
+        <template #header>
+            <page-header title="Usuários" />
+        </template>
 
-    <!-- Main content -->
-    <div class="content">
-      <div class="container-fluid">
-        <div class="row">
-          <div class="col-12">
-            <div class="card">
-              <div class="card-header"><h3 class="card-title">Filtros</h3></div>
-              <div class="card-body">
-                <div class="row">
-                  <div class="col-12">
-                    <div class="form-group">
-                      <label for="filter_name">Nome</label>
-                      <input
-                        name="filter_name"
-                        id="filter_name"
-                        type="text"
-                        class="form-control"
-                        v-model="filters.name"
-                      />
-                    </div>
-                  </div>
+        <card title="Filtros">
+            <form class="flex flex-wrap items-end gap-3 p-6" @submit.prevent="filterSearch">
+                <div class="min-w-60 flex-1">
+                    <label for="filter_name" class="field-label">Nome</label>
+                    <input id="filter_name" name="filter_name" type="text" class="field" v-model="filters.name">
                 </div>
-              </div>
+                <button type="submit" class="btn btn-secondary">
+                    <icon-search class="size-4" aria-hidden="true" />
+                    Filtrar
+                </button>
+            </form>
+        </card>
 
-              <div class="card-footer">
-                <a
-                  @click="filterSearch"
-                  href="javascript:void(0)"
-                  class="btn btn-info text-center"
-                  >Filtrar</a
-                >
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-12">
-            <div class="card p-4">
-              <div class="card-header">
-                <h3 class="card-title">Usuários</h3>
-
-                <div class="card-tools">
-                  <inertia-link
-                    :href="route('users.create')"
-                    class="btn btn-primary"
-                  >
-                    <i class="fa fa-plus"></i>
+        <card title="Usuários">
+            <template #actions>
+                <inertia-link :href="route('users.create')" class="btn btn-primary">
+                    <icon-plus class="size-4" aria-hidden="true" />
                     Adicionar
-                  </inertia-link>
-                </div>
-              </div>
-              <!-- /.card-header -->
-              <div class="card-body table-responsive p-0">
-                <table class="table table-hover">
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Nome</th>
-                      <th>Email</th>
-                      <th>Papel</th>
-                      <th>Data Criação</th>
-                      <th style="width: 150px">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="user in users.data">
-                      <td>{{ user.id }}</td>
-                      <td>
-                        {{ user.name }}
-                      </td>
-                      <td>{{ user.email }}</td>
-                      <td>{{ user.role?.label }}</td>
-                      <td>{{ user.created_at_label }}</td>
-                      <td>
-                        <inertia-link
-                          :href="route('users.show', user.id)"
-                          class="btn btn-sm btn-outline-primary"
-                          title="Ver"
-                        >
-                          <i class="fa fa-eye"></i>
-                        </inertia-link>
-                        <inertia-link
-                          :href="route('users.edit', user.id)"
-                          class="btn btn-sm btn-outline-warning"
-                          title="Editar"
-                        >
-                          <i class="fa fa-edit"></i>
-                        </inertia-link>
-                        <a
-                          v-if="$page.props.auth.user.id != user.id"
-                          @click="deleteUser(user.id)"
-                          href="javascript:void(0)"
-                          class="btn btn-sm btn-outline-danger"
-                          title="Deletar"
-                        >
-                          <i class="fa fa-trash"></i>
-                        </a>
-                      </td>
-                    </tr>
-                  </tbody>
+                </inertia-link>
+            </template>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm whitespace-nowrap text-gray-600">
+                    <thead class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase">
+                        <tr>
+                            <th scope="col" class="px-6 py-3">ID</th>
+                            <th scope="col" class="px-6 py-3">Nome</th>
+                            <th scope="col" class="px-6 py-3">Email</th>
+                            <th scope="col" class="px-6 py-3">Papel</th>
+                            <th scope="col" class="px-6 py-3">Data Criação</th>
+                            <th scope="col" class="px-6 py-3 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr v-for="user in users.data" :key="user.id" class="hover:bg-gray-50">
+                            <td class="px-6 py-3">{{ user.id }}</td>
+                            <td class="px-6 py-3 font-medium text-gray-900">{{ user.name }}</td>
+                            <td class="px-6 py-3">{{ user.email }}</td>
+                            <td class="px-6 py-3">{{ user.role?.label }}</td>
+                            <td class="px-6 py-3">{{ user.created_at_label }}</td>
+                            <td class="px-6 py-3 text-right">
+                                <inertia-link :href="route('users.show', user.id)" class="btn-icon hover:bg-indigo-50 hover:text-indigo-600" title="Ver" aria-label="Ver">
+                                    <icon-eye class="size-4" aria-hidden="true" />
+                                </inertia-link>
+                                <inertia-link :href="route('users.edit', user.id)" class="btn-icon hover:bg-amber-50 hover:text-amber-600" title="Editar" aria-label="Editar">
+                                    <icon-pencil class="size-4" aria-hidden="true" />
+                                </inertia-link>
+                                <button v-if="$page.props.auth.user.id != user.id" type="button" class="btn-icon hover:bg-red-50 hover:text-red-600" title="Deletar" aria-label="Deletar" @click="deleteUser(user.id)">
+                                    <icon-trash class="size-4" aria-hidden="true" />
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
                 </table>
-              </div>
-              <pagination :links="users.links"/>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            <pagination :links="users.links" />
+        </card>
     </breeze-authenticated-layout>
 </template>
 
 <script>
+import { Eye, Pencil, Plus, Search, Trash2 } from '@lucide/vue'
+import Card from '@/Components/Card.vue'
+import PageHeader from '@/Components/PageHeader.vue'
 import Pagination from "@/Shared/Pagination.vue";
 import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
 
@@ -153,6 +84,13 @@ export default {
     };
   },
   components: {
+    Card,
+    PageHeader,
+    IconEye: Eye,
+    IconPencil: Pencil,
+    IconPlus: Plus,
+    IconSearch: Search,
+    IconTrash: Trash2,
     BreezeAuthenticatedLayout,
     Pagination,
   },

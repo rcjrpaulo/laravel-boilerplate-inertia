@@ -1,6 +1,6 @@
 # Laravel Boilerplate (Inertia + Vue 3)
 
-Boilerplate de painel administrativo com Laravel, Inertia e Vue 3, usando o tema AdminLTE 3.
+Boilerplate de painel administrativo com Laravel, Inertia e Vue 3, com o visual feito em Tailwind CSS 4.
 Já vem com login, cadastro de usuários, papéis (roles) e permissões, e uma API de autenticação com Laravel Sanctum.
 
 > Atualizado em dezembro de 2026 para as versões estáveis mais recentes de cada dependência.
@@ -11,9 +11,9 @@ Prints do projeto rodando localmente, com dados fictícios.
 
 <img src="docs/prints/usuarios.png" alt="Lista de usuários com filtro e ações" width="800">
 
-| Login | Novo usuário | Papéis e permissões |
-| --- | --- | --- |
-| <img src="docs/prints/login.png" alt="Tela de login" height="300"> | <img src="docs/prints/novo-usuario.png" alt="Formulário de criação de usuário" height="300"> | <img src="docs/prints/permissoes.png" alt="Edição de um papel e das permissões dele" height="300"> |
+| Login | Novo usuário | Papéis e permissões | No celular |
+| --- | --- | --- | --- |
+| <img src="docs/prints/login.png" alt="Tela de login" height="300"> | <img src="docs/prints/novo-usuario.png" alt="Formulário de criação de usuário" height="300"> | <img src="docs/prints/permissoes.png" alt="Edição de um papel e das permissões dele" height="300"> | <img src="docs/prints/celular.png" alt="Lista de usuários no celular" height="300"> |
 
 ## Stack e versões
 
@@ -26,8 +26,8 @@ Prints do projeto rodando localmente, com dados fictícios.
 | Rotas no JavaScript | Ziggy | 2 |
 | Frontend | Vue | 3.5 |
 | Build | Vite (`laravel-vite-plugin` 3) | 8 |
-| CSS utilitário | Tailwind CSS (`@tailwindcss/vite`) | 4 |
-| Tema do painel | AdminLTE 3 (Bootstrap 4), em `public/adminlte`, `public/plugins` e `public/dist` | 3 |
+| CSS | Tailwind CSS (`@tailwindcss/vite`), sem Bootstrap nem jQuery | 4 |
+| Ícones | Lucide (`@lucide/vue`) | 1 |
 | Testes PHP | PHPUnit (cobertura com pcov) | 13 |
 | Testes JavaScript | Vitest + Vue Test Utils | 5 / 2 |
 | JavaScript | Node.js | 24 |
@@ -232,7 +232,7 @@ Em `docs/Insomnia_2021-06-23.json` há uma coleção com as chamadas da API de a
         Gerando erro ao acessar relacionamento sem eager loading <a href="https://laravel.com/docs/13.x/eloquent-relationships#preventing-lazy-loading">Link</a>
     </li>
     <li>
-        Admin LTE 3 <a href="https://adminlte.io/themes/v3/">Link</a>
+        Painel próprio em Tailwind CSS 4, com menu que recolhe no computador e abre por cima no celular (resources/js/Layouts/Authenticated.vue) <a href="https://tailwindcss.com/docs">Link</a>
     </li>
     <li>
         Instalado o pacote predis e configurado database.php para rodar com redis facilmente
@@ -244,7 +244,7 @@ Em `docs/Insomnia_2021-06-23.json` há uma coleção com as chamadas da API de a
         Tratando todos os erros por meio do Handler.php (app/Exceptions/Handler.php, registrado em bootstrap/app.php)
     </li>
     <li>
-        Componente vue já integrado ao adminLTE para mostrar as mensagens do tipo success, error e warning (session()->flash('error', 'mensagem de erro'))
+        Componente vue (resources/js/Components/Alert.vue) já integrado ao layout para mostrar as mensagens do tipo success, error e warning (session()->flash('error', 'mensagem de erro'))
     </li>
     <li>
         Fazendo os Gates de permissões automático no AppServiceProvider.php por meio da tabela permissions (@can e $this->authorize)
@@ -262,6 +262,6 @@ Em `docs/Insomnia_2021-06-23.json` há uma coleção com as chamadas da API de a
         Exemplo de relacionamento many-to-many feito no RoleController (na tela de atualizar Papel) para associar permissões a um papel ($role->permissions()->sync($arrayDePermissions))
     </li>
     <li>
-        Exemplo de paginação feita usando o bootstrap 4 (usado no Admin LTE 3), podendo alterar número de itens por página e filtro por nome ou label
+        Exemplo de paginação feita com Tailwind CSS (resources/js/Shared/Pagination.vue), podendo alterar número de itens por página e filtro por nome ou label
     </li>
 </ul>

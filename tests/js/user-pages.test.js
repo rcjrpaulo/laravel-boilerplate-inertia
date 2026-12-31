@@ -50,14 +50,14 @@ describe('Lista de usuários', () => {
         const { wrapper } = mountWith(UserIndex, { props: { users } });
         const [own, other] = wrapper.findAll('tbody tr');
 
-        expect(own.find('a[title=Deletar]').exists()).toBe(false);
-        expect(other.find('a[title=Deletar]').exists()).toBe(true);
+        expect(own.find('button[title=Deletar]').exists()).toBe(false);
+        expect(other.find('button[title=Deletar]').exists()).toBe(true);
     });
 
     it('deleta o usuário da linha clicada', async () => {
         const { wrapper, inertia } = mountWith(UserIndex, { props: { users } });
 
-        await wrapper.findAll('tbody tr')[1].find('a[title=Deletar]').trigger('click');
+        await wrapper.findAll('tbody tr')[1].find('button[title=Deletar]').trigger('click');
 
         expect(inertia.delete).toHaveBeenCalledTimes(1);
         expect(inertia.delete).toHaveBeenCalledWith('/users.destroy/2');
@@ -67,7 +67,7 @@ describe('Lista de usuários', () => {
         const { wrapper, inertia } = mountWith(UserIndex, { props: { users } });
 
         await wrapper.find('#filter_name').setValue('Cliente');
-        await wrapper.findAll('a').find((a) => a.text() === 'Filtrar').trigger('click');
+        await wrapper.findAll('button').find((button) => button.text() === 'Filtrar').element.closest('form').dispatchEvent(new Event('submit'));
 
         expect(inertia.get).toHaveBeenCalledWith('/users.index', { name: 'Cliente', email: '' });
     });
@@ -76,7 +76,7 @@ describe('Lista de usuários', () => {
         const { wrapper } = mountWith(UserIndex, { props: { users } });
 
         expect(wrapper.find('a[href="/users?page=1"]').text()).toBe('1');
-        expect(wrapper.find('div.text-gray-400').text()).toBe('« Anterior');
+        expect(wrapper.find('span.text-gray-400').text()).toBe('« Anterior');
     });
 });
 
@@ -231,7 +231,7 @@ describe('Ver usuário', () => {
             expect(wrapper.find(id).element.disabled).toBe(true);
         }
 
-        expect(wrapper.find('.card-body img').attributes('src')).toBe('/storage/files/user/2/foto.png');
+        expect(wrapper.find('form[role=form] img').attributes('src')).toBe('/storage/files/user/2/foto.png');
         expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toContain('/users.index');
         expect(wrapper.vm.form).toEqual({ name: '', role_id: '', email: '', password: '' });
     });
@@ -239,7 +239,7 @@ describe('Ver usuário', () => {
     it('usa a imagem padrão sem foto e deixa o papel vazio quando o papel foi deletado', () => {
         const { wrapper } = mountWith(UserShow, { props: { user: { ...user, role: null, photo_url: null } } });
 
-        expect(wrapper.find('.card-body img').attributes('src')).toBe('/images/profile.png');
+        expect(wrapper.find('form[role=form] img').attributes('src')).toBe('/images/profile.png');
         expect(wrapper.find('#role_id').element.value).toBe('');
     });
 });

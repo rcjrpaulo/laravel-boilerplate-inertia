@@ -4,20 +4,14 @@ import Welcome from '@/Pages/Welcome.vue';
 import { mountWith } from './helpers';
 
 describe('Dashboard', () => {
-    it('mostra o painel dentro do layout logado, com o link do dashboard destacado', () => {
+    it('mostra o painel dentro do layout logado, com o caminho da página', () => {
         const { wrapper } = mountWith(Dashboard, { current: 'dashboard' });
-        const link = wrapper.find('.breadcrumb a');
 
-        expect(wrapper.find('.card-title').text()).toBe('Dashboard');
-        expect(wrapper.find('.user-panel .info').text()).toBe('Usuário Administrador');
-        expect(link.attributes('href')).toBe('/dashboard');
-        expect(link.classes()).toContain('border-indigo-400');
-    });
-
-    it('não destaca o link quando a rota atual é outra', () => {
-        const { wrapper } = mountWith(Dashboard, { current: 'users.index' });
-
-        expect(wrapper.find('.breadcrumb a').classes()).not.toContain('border-indigo-400');
+        expect(wrapper.find('h1').text()).toBe('Dashboard');
+        expect(wrapper.find('section h2').text()).toBe('Dashboard');
+        expect(wrapper.find('#open-photo-modal').text()).toBe('Usuário Administrador');
+        expect(wrapper.find('nav ol a').attributes('href')).toBe('/dashboard');
+        expect(wrapper.find('nav ol [aria-current=page]').text()).toBe('Dashboard');
     });
 });
 

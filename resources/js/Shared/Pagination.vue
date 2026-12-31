@@ -1,16 +1,16 @@
 <template>
-  <div class="mt-6 -mb-1 flex flex-wrap">
-    <template v-for="(link, key) in links">
-      <div v-if="link.url === null" :key="key" class="mr-1 mb-1 px-4 py-3 text-sm border rounded text-gray-400" :class="{ 'ml-auto': link.label === 'Next' }" v-html="link.label"></div>
-      <inertia-link v-else :key="link.url" class="mr-1 mb-1 px-4 py-3 text-sm border rounded hover:bg-white focus:border-indigo-500 focus:text-indigo-500" :class="{ 'bg-white': link.active, 'ml-auto': link.label === 'Next' }" :href="link.url" v-html="link.label"></inertia-link>
-    </template>
-  </div>
+    <nav class="flex flex-wrap gap-1 border-t border-gray-200 px-6 py-4" aria-label="Paginação">
+        <template v-for="(link, key) in links" :key="key">
+            <span v-if="link.url === null" class="rounded-md px-3 py-1.5 text-sm text-gray-400" v-html="link.label"></span>
+            <inertia-link v-else :href="link.url" class="rounded-md px-3 py-1.5 text-sm font-medium transition" :class="link.active ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-gray-100'" :aria-current="link.active ? 'page' : null" v-html="link.label"></inertia-link>
+        </template>
+    </nav>
 </template>
 
 <script>
 export default {
-  props: {
-    links: Array,
-  },
+    props: {
+        links: Array,
+    },
 }
 </script>

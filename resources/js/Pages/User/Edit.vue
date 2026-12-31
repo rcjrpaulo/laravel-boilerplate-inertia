@@ -1,93 +1,51 @@
 <template>
-  <breeze-authenticated-layout>
-        <div class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="javascript:void(0)">Home</a></li>
-                            <li class="breadcrumb-item active">Usuários</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <breeze-authenticated-layout>
+        <template #header>
+            <page-header title="Usuários" />
+        </template>
 
-        <div class="card card-light">
-            <div class="card-header">
-                <h3 class="card-title">Editar usuário</h3>
-            </div>
-
+        <card title="Editar usuário">
             <form role="form" @submit.prevent="updateUser">
-                <div class="card-body">
-                    <div class="w-100 flex flex-column justify-center items-center m-2">
-                        <div class="rounded-full w-40 h-40">
-                            <img
-                                v-if="!url"
-                                :src="user.photo_url || '/images/profile.png'"
-                                class="img-circle elevation-2 object-cover"
-                                alt="User Image"
-                                width="150"
-                                height="150"
-                            >
-                            <img
-                                v-if="url"
-                                :src="url"
-                                class="img-circle elevation-2 object-cover"
-                                alt="User Image"
-                                width="150"
-                                height="150"
-                            >
-
-                        </div>
-                        <div class="form-group flex justify-center items-center">
-                            <input type="file" id="photo" name="photo" ref="photo" @change="handleFileUpload()">
-                        </div>
+                <div class="space-y-5 p-6">
+                    <div class="flex flex-col items-center gap-4">
+                        <img :src="url || user.photo_url || '/images/profile.png'" alt="Foto do usuário" class="size-36 rounded-full object-cover shadow-sm ring-1 ring-gray-200">
+                        <input id="photo" ref="photo" name="photo" type="file" class="field-file max-w-sm" aria-label="Nova foto" @change="handleFileUpload()">
                     </div>
 
-                    <div class="form-group">
-                        <label for="name">Nome</label>
-                        <input type="text" class="form-control" id="name" name="name" v-model="form.name" required>
+                    <div>
+                        <label for="name" class="field-label">Nome</label>
+                        <input id="name" name="name" class="field" type="text" v-model="form.name" required>
                     </div>
 
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" v-model="form.email" required>
+                    <div>
+                        <label for="email" class="field-label">Email</label>
+                        <input id="email" name="email" class="field" type="email" v-model="form.email" required>
                     </div>
 
-                    <div class="form-group">
-                        <label for="password">Senha</label>
-                        <input placeholder="Insira uma nova senha caso queira alterar" type="password"
-                               class="form-control" id="password" name="password" v-model="form.password">
+                    <div>
+                        <label for="password" class="field-label">Senha</label>
+                        <input id="password" name="password" class="field" type="password" autocomplete="new-password" placeholder="Insira uma nova senha caso queira alterar" v-model="form.password">
                     </div>
 
-                    <div class="form-group">
-                        <label for="role_id">Papel</label>
-                        <select class="form-control" id="role_id" name="role_id" v-model="form.role_id" required>
-                            <option v-for="(role, index) in roles" :value="role.id" :key="index">{{ role.label }}
-                            </option>
+                    <div>
+                        <label for="role_id" class="field-label">Papel</label>
+                        <select id="role_id" name="role_id" class="field" v-model="form.role_id" required>
+                            <option v-for="role in roles" :key="role.id" :value="role.id">{{ role.label }}</option>
                         </select>
                     </div>
-
                 </div>
-
-                <div class="card-footer">
-                    <inertia-link :href="route('users.index')" class="btn btn-primary">
-                        Voltar
-                    </inertia-link>
-
-                    <button type="submit" class="btn btn-success mx-2">
-                        Salvar
-                    </button>
+                <div class="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
+                    <inertia-link :href="route('users.index')" class="btn btn-secondary">Voltar</inertia-link>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
                 </div>
             </form>
-        </div>
+        </card>
     </breeze-authenticated-layout>
 </template>
 
 <script>
+import Card from '@/Components/Card.vue'
+import PageHeader from '@/Components/PageHeader.vue'
 import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
 
 export default {
@@ -108,6 +66,8 @@ export default {
         }
     },
     components: {
+        Card,
+        PageHeader,
         BreezeAuthenticatedLayout,
     },
     mounted() {

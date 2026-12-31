@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
         // Gera erro ao acessar relacionamento sem eager loading (fora de produção)
         Model::preventLazyLoading(! $this->app->isProduction());
 
-        Paginator::useBootstrap();
+        Paginator::useTailwind();
 
         // Tradução de data Carbon - Está obtendo direto de config/app.php
         Carbon::setLocale($this->app->getLocale());

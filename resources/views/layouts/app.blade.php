@@ -24,7 +24,7 @@
 
     @include('layouts.alert')
 
-    <main class="container py-5">
+    <main class="container mx-auto px-4 py-5">
         @yield('main')
     </main>
 

@@ -13,6 +13,8 @@ import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import ValidationErrors from '@/Components/ValidationErrors.vue';
 import Pagination from '@/Shared/Pagination.vue';
+import Alert from '@/Components/Alert.vue';
+import Card from '@/Components/Card.vue';
 import { mountWith } from './helpers';
 
 describe('ApplicationLogo', () => {
@@ -254,19 +256,18 @@ describe('Pagination', () => {
         expect(anchors.map((a) => a.attributes('href'))).toEqual(['/users?page=1', '/users?page=2', '/users?page=2']);
         expect(anchors.map((a) => a.text())).toEqual(['1', '2', 'Next']);
 
-        const disabled = wrapper.find('div.text-gray-400');
+        const disabled = wrapper.find('span.text-gray-400');
         expect(disabled.text()).toBe('« Anterior');
-        expect(disabled.classes()).not.toContain('ml-auto');
     });
 
-    it('destaca a página atual e joga o "Next" para a direita', () => {
+    it('destaca só a página atual', () => {
         const { wrapper } = mountWith(Pagination, { props: { links } });
-        const [first, second, next] = wrapper.findAll('a');
+        const [first, second] = wrapper.findAll('a');
 
-        expect(first.classes()).toContain('bg-white');
-        expect(second.classes()).not.toContain('bg-white');
-        expect(next.classes()).toContain('ml-auto');
-        expect(first.classes()).not.toContain('ml-auto');
+        expect(first.classes()).toContain('bg-indigo-600');
+        expect(first.attributes('aria-current')).toBe('page');
+        expect(second.classes()).not.toContain('bg-indigo-600');
+        expect(second.attributes()).not.toHaveProperty('aria-current');
     });
 
     it('interpreta as setas que o Laravel manda como HTML também nos links', () => {
@@ -275,6 +276,36 @@ describe('Pagination', () => {
         });
 
         expect(wrapper.find('a').text()).toBe('Próximo »');
-        expect(wrapper.find('div.text-gray-400').classes()).toContain('ml-auto');
+        expect(wrapper.find('span.text-gray-400').text()).toBe('Next');
+    });
+});
+
+describe('Alert', () => {
+    it('usa uma cor e um ícone para cada tipo de mensagem', () => {
+        for (const [type, color] of [['success', 'text-green-800'], ['warning', 'text-amber-800'], ['error', 'text-red-800']]) {
+            const { wrapper } = mountWith(Alert, { props: { type }, slots: { default: 'Mensagem' } });
+
+            expect(wrapper.attributes('role')).toBe('alert');
+            expect(wrapper.classes()).toContain(color);
+            expect(wrapper.find('svg').exists()).toBe(true);
+            expect(wrapper.text()).toBe('Mensagem');
+        }
+    });
+
+    it('só aceita os tipos conhecidos', () => {
+        const { validator } = Alert.props.type;
+
+        expect(validator('success')).toBe(true);
+        expect(validator('info')).toBe(false);
+    });
+});
+
+describe('Card', () => {
+    it('mostra o título, as ações e o conteúdo', () => {
+        const { wrapper } = mountWith(Card, { props: { title: 'Usuários' }, slots: { actions: '<b>Adicionar</b>', default: '<p>Lista</p>' } });
+
+        expect(wrapper.find('header h2').text()).toBe('Usuários');
+        expect(wrapper.find('header b').text()).toBe('Adicionar');
+        expect(wrapper.find('p').text()).toBe('Lista');
     });
 });

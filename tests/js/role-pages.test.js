@@ -42,7 +42,7 @@ describe('Lista de papéis', () => {
     it('deleta o papel da linha clicada', async () => {
         const { wrapper, inertia } = mountWith(RoleIndex, { props: { roles } });
 
-        await wrapper.findAll('tbody tr')[1].find('a[title=Deletar]').trigger('click');
+        await wrapper.findAll('tbody tr')[1].find('button[title=Deletar]').trigger('click');
 
         expect(inertia.delete).toHaveBeenCalledTimes(1);
         expect(inertia.delete).toHaveBeenCalledWith('/roles.destroy/2');
@@ -52,7 +52,7 @@ describe('Lista de papéis', () => {
         const { wrapper, inertia } = mountWith(RoleIndex, { props: { roles } });
 
         await wrapper.find('#filter_name').setValue('Clien');
-        await wrapper.findAll('a').find((a) => a.text() === 'Filtrar').trigger('click');
+        await wrapper.findAll('button').find((button) => button.text() === 'Filtrar').element.closest('form').dispatchEvent(new Event('submit'));
 
         expect(inertia.get).toHaveBeenCalledWith('/roles.index', { name: '', email: '', label: 'Clien' });
     });
@@ -91,8 +91,8 @@ describe('Editar papel', () => {
     it('mostra as permissões agrupadas com seus nomes', () => {
         const { wrapper } = mountWith(RoleEdit, { props: { role, groupPermissions } });
 
-        expect(wrapper.findAll('.row.card-body > p').map((p) => p.text())).toEqual(['Usuários', 'Grupos']);
-        expect(wrapper.findAll('.form-check-label').map((label) => label.text())).toEqual(['Criar Usuários', 'Ver Usuários', 'Criar Grupos']);
+        expect(wrapper.findAll('fieldset legend').map((p) => p.text())).toEqual(['Usuários', 'Grupos']);
+        expect(wrapper.findAll('fieldset label').map((label) => label.text())).toEqual(['Criar Usuários', 'Ver Usuários', 'Criar Grupos']);
     });
 
     it('atualiza nome e label por PUT', async () => {
@@ -122,7 +122,7 @@ describe('Editar papel', () => {
 describe('Ver papel', () => {
     it('mostra nome e label em campos bloqueados', () => {
         const { wrapper } = mountWith(RoleShow, { props: { role: { id: 2, name: 'client', label: 'Cliente' } } });
-        const inputs = wrapper.findAll('.card-body input');
+        const inputs = wrapper.findAll('form[role=form] input');
 
         expect(inputs.map((input) => input.element.value)).toEqual(['client', 'Cliente']);
         expect(inputs.every((input) => input.element.disabled)).toBe(true);

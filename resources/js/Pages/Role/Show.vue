@@ -1,49 +1,33 @@
 <template>
-  <breeze-authenticated-layout>
-        <div class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="javascript:void(0)">Home</a></li>
-                            <li class="breadcrumb-item active">Papéis</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <breeze-authenticated-layout>
+        <template #header>
+            <page-header title="Papéis" />
+        </template>
 
-        <div class="card card-light">
-            <div class="card-header">
-                <h3 class="card-title">Ver papel</h3>
-            </div>
-
+        <card title="Ver papel">
             <form role="form">
-                <div class="card-body">
-                    <div class="form-group">
-                        <label for="name">Nome</label>
-                        <input disabled="disabled" type="text" class="form-control" id="name" name="name" :value="role.name">
+                <div class="space-y-5 p-6">
+                    <div>
+                        <label for="name" class="field-label">Nome</label>
+                        <input id="name" name="name" class="field" type="text" :value="role.name" disabled>
                     </div>
 
-                    <div class="form-group">
-                        <label for="email">Label</label>
-                        <input disabled="disabled" type="text" class="form-control" id="email" name="email" :value="role.label">
+                    <div>
+                        <label for="label" class="field-label">Label</label>
+                        <input id="label" name="label" class="field" type="text" :value="role.label" disabled>
                     </div>
                 </div>
-
-                <div class="card-footer">
-                    <inertia-link :href="route('roles.index')" class="btn btn-primary">
-                        Voltar
-                    </inertia-link>
+                <div class="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
+                    <inertia-link :href="route('roles.index')" class="btn btn-secondary">Voltar</inertia-link>
                 </div>
             </form>
-        </div>
-  </breeze-authenticated-layout>
+        </card>
+    </breeze-authenticated-layout>
 </template>
 
 <script>
+import Card from '@/Components/Card.vue'
+import PageHeader from '@/Components/PageHeader.vue'
 import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
 
     export default {
@@ -61,6 +45,8 @@ import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
             }
         },
         components: {
+          Card,
+          PageHeader,
           BreezeAuthenticatedLayout,
         },
     }

@@ -1,72 +1,51 @@
 <template>
-  <breeze-authenticated-layout>
-        <div class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="javascript:void(0)">Home</a></li>
-                            <li class="breadcrumb-item active">Papéis</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <breeze-authenticated-layout>
+        <template #header>
+            <page-header title="Papéis" />
+        </template>
 
-        <div class="card card-light">
-            <div class="card-header">
-                <h3 class="card-title">Editar papel</h3>
-            </div>
-
+        <card title="Editar papel">
             <form role="form" @submit.prevent="updateRole">
-                <div class="card-body">
-                    <div class="form-group">
-                        <label for="name">Nome</label>
-                        <input type="text" class="form-control" id="name" name="name" v-model="form.name" required>
+                <div class="space-y-5 p-6">
+                    <div>
+                        <label for="name" class="field-label">Nome</label>
+                        <input id="name" name="name" class="field" type="text" v-model="form.name" required>
                     </div>
 
-                    <div class="form-group">
-                        <label for="label">Label</label>
-                        <input type="text" class="form-control" id="label" name="label" v-model="form.label" required>
+                    <div>
+                        <label for="label" class="field-label">Label</label>
+                        <input id="label" name="label" class="field" type="text" v-model="form.label" required>
                     </div>
                 </div>
-
-                <div class="card-footer">
-                    <inertia-link :href="route('roles.index')" class="btn btn-primary">
-                        Voltar
-                    </inertia-link>
-
-                    <button type="submit" class="btn btn-success mx-2">
-                        Salvar
-                    </button>
+                <div class="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
+                    <inertia-link :href="route('roles.index')" class="btn btn-secondary">Voltar</inertia-link>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
                 </div>
             </form>
-        </div>
+        </card>
 
-    <div class="card card-light">
-      <div class="card-header">
-        <h3 class="card-title">Permissões</h3> </div>
-      <form role="form" @submit.prevent="updatePermissions">
-        <div class="row card-body" :key="groupPermission" v-for="groupPermission in Object.keys(this.groupPermissions)">
-          <p>{{ groupPermission }}</p>
-          <div class="col-12" :key="permission.id" v-for="(permission) in this.groupPermissions[groupPermission]">
-            <div class="form-check">
-              <input v-model="permissions" class="form-check-input" type="checkbox" :name="permission.label" :value="permission.id" :id="permission.label">
-              <label class="form-check-label" :for="permission.label">{{ permission.label }}</label>
-            </div>
-          </div>
-        </div>
-        <div class="card-footer">
-          <button type="submit" class="btn btn-success"> Salvar </button>
-        </div>
-      </form>
-    </div>
+        <card title="Permissões">
+            <form role="form" @submit.prevent="updatePermissions">
+                <div class="grid gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <fieldset v-for="(items, group) in groupPermissions" :key="group" class="rounded-lg p-4 ring-1 ring-gray-200">
+                        <legend class="px-1 text-sm font-semibold text-gray-900">{{ group }}</legend>
+                        <label v-for="permission in items" :key="permission.id" class="flex cursor-pointer items-center gap-2 py-1 text-sm text-gray-700">
+                            <input v-model="permissions" type="checkbox" :name="permission.label" :value="permission.id" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            {{ permission.label }}
+                        </label>
+                    </fieldset>
+                </div>
+                <div class="flex justify-end border-t border-gray-200 bg-gray-50 px-6 py-4">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </card>
     </breeze-authenticated-layout>
 </template>
 
 <script>
+import Card from '@/Components/Card.vue'
+import PageHeader from '@/Components/PageHeader.vue'
 import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
 
 export default {
@@ -85,6 +64,8 @@ export default {
         }
     },
     components: {
+        Card,
+        PageHeader,
         BreezeAuthenticatedLayout,
     },
     mounted() {

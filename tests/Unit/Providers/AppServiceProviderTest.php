@@ -67,7 +67,7 @@ class AppServiceProviderTest extends TestCase
     public function test_boot_configura_lazy_loading_paginacao_e_idioma_das_datas(): void
     {
         $this->assertTrue(Model::preventsLazyLoading());
-        $this->assertSame('pagination::bootstrap-4', Paginator::$defaultView);
+        $this->assertSame('pagination::tailwind', Paginator::$defaultView);
         $this->assertSame('pt_BR', Carbon::getLocale());
         $this->assertSame('pt_BR', $this->app->getLocale());
     }

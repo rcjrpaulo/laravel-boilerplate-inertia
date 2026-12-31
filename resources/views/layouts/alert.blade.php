@@ -1,23 +1,23 @@
 @if(session()->has('error'))
-    <div class="text-center mb-3 text-uppercase font-weight-bold alert alert-danger" role="alert">
+    <div class="mb-3 rounded-lg px-4 py-3 text-center font-bold uppercase ring-1 ring-inset bg-red-50 text-red-800 ring-red-200" role="alert">
         {{ session()->get('error') }}
     </div>
 @endif
 
 @if(session()->has('success'))
-    <div class="text-center mb-3 text-uppercase font-weight-bold alert alert-success" role="alert">
+    <div class="mb-3 rounded-lg px-4 py-3 text-center font-bold uppercase ring-1 ring-inset bg-green-50 text-green-800 ring-green-200" role="alert">
         {{ session()->get('success') }}
     </div>
 @endif
 
 @if(session()->has('warning'))
-    <div class="text-center mb-3 text-uppercase font-weight-bold alert alert-warning" role="alert">
+    <div class="mb-3 rounded-lg px-4 py-3 text-center font-bold uppercase ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-200" role="alert">
         {{ session()->get('warning') }}
     </div>
 @endif
 
 @if(! empty($errors) && is_array($errors))
     @foreach($errors as $error)
-        <div class="alert alert-danger">{{ $error }}</div>
+        <div class="mb-3 rounded-lg px-4 py-3 ring-1 ring-inset bg-red-50 text-red-800 ring-red-200">{{ $error }}</div>
     @endforeach
 @endif

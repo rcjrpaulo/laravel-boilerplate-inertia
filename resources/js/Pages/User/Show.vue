@@ -1,64 +1,40 @@
 <template>
-  <breeze-authenticated-layout>
-        <div class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="javascript:void(0)">Home</a></li>
-                            <li class="breadcrumb-item active">Usuários</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <breeze-authenticated-layout>
+        <template #header>
+            <page-header title="Usuários" />
+        </template>
 
-        <div class="card card-light">
-            <div class="card-header">
-                <h3 class="card-title">Ver usuário</h3>
-            </div>
-
+        <card title="Ver usuário">
             <form role="form">
-                <div class="card-body">
-                  <center>
-                    <img
-                        :src="user.photo_url || '/images/profile.png'"
-                        class="img-circle elevation-2"
-                        alt="User Image"
-                        width="150"
-                        height="150"
-                    >
-                  </center>
+                <div class="space-y-5 p-6">
+                    <img :src="user.photo_url || '/images/profile.png'" alt="Foto do usuário" class="mx-auto size-36 rounded-full object-cover shadow-sm ring-1 ring-gray-200">
 
-                    <div class="form-group">
-                        <label for="name">Nome</label>
-                        <input disabled="disabled" type="text" class="form-control" id="name" name="name" :value="user.name">
+                    <div>
+                        <label for="name" class="field-label">Nome</label>
+                        <input id="name" name="name" class="field" type="text" :value="user.name" disabled>
                     </div>
 
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input disabled="disabled" type="text" class="form-control" id="email" name="email" :value="user.email">
+                    <div>
+                        <label for="email" class="field-label">Email</label>
+                        <input id="email" name="email" class="field" type="text" :value="user.email" disabled>
                     </div>
 
-                    <div class="form-group">
-                        <label for="role_id">Papel</label>
-                        <input disabled="disabled" class="form-control" id="role_id" name="role_id" :value="user.role?.label">
+                    <div>
+                        <label for="role_id" class="field-label">Papel</label>
+                        <input id="role_id" name="role_id" class="field" type="text" :value="user.role?.label" disabled>
                     </div>
                 </div>
-
-                <div class="card-footer">
-                    <inertia-link :href="route('users.index')" class="btn btn-primary">
-                        Voltar
-                    </inertia-link>
+                <div class="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
+                    <inertia-link :href="route('users.index')" class="btn btn-secondary">Voltar</inertia-link>
                 </div>
             </form>
-        </div>
-  </breeze-authenticated-layout>
+        </card>
+    </breeze-authenticated-layout>
 </template>
 
 <script>
+import Card from '@/Components/Card.vue'
+import PageHeader from '@/Components/PageHeader.vue'
 import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
 
     export default {
@@ -76,6 +52,8 @@ import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
             }
         },
         components: {
+          Card,
+          PageHeader,
           BreezeAuthenticatedLayout,
         },
     }
