@@ -119,4 +119,21 @@ class PasswordResetTest extends TestCase
             'password_confirmation' => 'diferente',
         ])->assertSessionHasErrors(['password'])->assertSessionDoesntHaveErrors(['token', 'email']);
     }
+
+    public function test_pedido_de_link_diz_o_que_ha_de_errado_no_email(): void
+    {
+        $this->post('/forgot-password', [])->assertSessionHasErrors(['email' => 'O campo email é obrigatório.']);
+    }
+
+    public function test_nova_senha_com_confirmacao_diferente_nao_troca_a_senha(): void
+    {
+        $this->post('/reset-password', [
+            'token' => $this->requestToken(),
+            'email' => 'client@client.com',
+            'password' => 'nova-senha-123',
+            'password_confirmation' => 'outra-senha-123',
+        ])->assertSessionHasErrors(['password']);
+
+        $this->assertTrue(Hash::check('client', $this->client()->password));
+    }
 }
