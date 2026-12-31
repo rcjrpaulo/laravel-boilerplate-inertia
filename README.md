@@ -5,6 +5,16 @@ Já vem com login, cadastro de usuários, papéis (roles) e permissões, e uma A
 
 > Atualizado em dezembro de 2026 para as versões estáveis mais recentes de cada dependência.
 
+## Telas
+
+Prints do projeto rodando localmente, com dados fictícios.
+
+<img src="docs/prints/usuarios.png" alt="Lista de usuários com filtro e ações" width="800">
+
+| Login | Novo usuário | Papéis e permissões |
+| --- | --- | --- |
+| <img src="docs/prints/login.png" alt="Tela de login" height="300"> | <img src="docs/prints/novo-usuario.png" alt="Formulário de criação de usuário" height="300"> | <img src="docs/prints/permissoes.png" alt="Edição de um papel e das permissões dele" height="300"> |
+
 ## Stack e versões
 
 | Camada | Tecnologia | Versão |
