@@ -359,4 +359,14 @@ class UserControllerTest extends TestCase
             ->assertRedirect(route('users.index'))
             ->assertSessionHas('error', 'Houve um erro inesperado');
     }
+
+    public function test_atualizar_sem_senha_salva_os_outros_dados(): void
+    {
+        $user = $this->client();
+
+        $this->put(route('users.update', $user), ['name' => 'Outro Nome', 'email' => 'client@client.com', 'role_id' => 2, 'password' => ''])
+            ->assertSessionHas('success');
+
+        $this->assertSame('Outro Nome', $user->fresh()->name);
+    }
 }
