@@ -11,11 +11,13 @@ use App\Services\Users\DestroyUserService;
 use App\Services\Users\ListUserService;
 use App\Services\Users\StoreUserService;
 use App\Services\Users\UpdateUserService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $this->authorize('read_users');
 
@@ -29,7 +31,7 @@ class UserController extends Controller
         return Inertia::render('User/Index', compact('users'));
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->authorize('create_users');
 
@@ -38,7 +40,7 @@ class UserController extends Controller
         return Inertia::render('User/Create', compact('roles'));
     }
 
-    public function store(StoreUserRequest $storeUserRequest)
+    public function store(StoreUserRequest $storeUserRequest): RedirectResponse
     {
         $this->authorize('create_users');
 
@@ -49,7 +51,7 @@ class UserController extends Controller
         return redirect(route('users.show', $user));
     }
 
-    public function show(User $user)
+    public function show(User $user): Response
     {
         $this->authorize('read_users');
 
@@ -58,7 +60,7 @@ class UserController extends Controller
         return Inertia::render('User/Show', compact('user'));
     }
 
-    public function edit(User $user)
+    public function edit(User $user): Response
     {
         $this->authorize('update_users');
 
@@ -68,7 +70,7 @@ class UserController extends Controller
         return Inertia::render('User/Edit', compact('user', 'roles'));
     }
 
-    public function update(UpdateUserRequest $updateUserRequest, User $user)
+    public function update(UpdateUserRequest $updateUserRequest, User $user): RedirectResponse
     {
         $this->authorize('update_users');
 
@@ -79,7 +81,7 @@ class UserController extends Controller
         return redirect(route('users.edit', $user));
     }
 
-    public function destroy(User $user)
+    public function destroy(User $user): RedirectResponse
     {
         $this->authorize('delete_users');
 

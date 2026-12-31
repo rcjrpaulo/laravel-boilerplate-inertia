@@ -49,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
-            $permissions = Permission::get(['name'])->pluck('name')->toArray();
+            $permissions = Permission::pluck('name')->all();
         } catch (Throwable) {
             // Banco ainda não configurado/acessível (ex.: composer install antes do .env)
             return;

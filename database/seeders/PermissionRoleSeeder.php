@@ -10,12 +10,10 @@ class PermissionRoleSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     *
-     * @return void
      */
-    public function run()
+    public function run(): void
     {
-        $role = Role::first();
-        $role->permissions()->sync(Permission::get()->pluck('id')->toArray());
+        $role = Role::firstOrFail();
+        $role->permissions()->sync(Permission::pluck('id')->all());
     }
 }

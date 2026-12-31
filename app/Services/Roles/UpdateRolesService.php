@@ -6,7 +6,10 @@ use App\Models\Role;
 
 class UpdateRolesService
 {
-    public function run(Role $role, array $data)
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function run(Role $role, array $data): Role
     {
         request()->merge([
             'unexpected_error_message' => 'Oops ! Houve um problema ao tentar atualizar papel',

@@ -2,14 +2,22 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCreatedAtLabel;
+use Database\Factories\RoleFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Role extends Model
 {
+    use HasCreatedAtLabel;
+
+    /** @use HasFactory<RoleFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     /**
@@ -27,14 +35,17 @@ class Role extends Model
     protected $appends = ['created_at_label'];
 
     /**
-     * Relationships
+     * @return BelongsToMany<Permission, $this>
      */
-    public function permissions()
+    public function permissions(): BelongsToMany
     {
         return $this->belongsToMany(Permission::class);
     }
 
-    public function users()
+    /**
+     * @return HasMany<User, $this>
+     */
+    public function users(): HasMany
     {
         return $this->hasMany(User::class);
     }
@@ -48,37 +59,24 @@ class Role extends Model
     }
 
     /**
-     * Scopes
+     * @param  Builder<self>  $builder
      */
-    public function scopeFilterByName(Builder $builder, $name)
+    public function scopeFilterByName(Builder $builder, ?string $name): void
     {
-        return $builder->when(
+        $builder->when(
             $name,
-            function (Builder $builder) use ($name) {
-                return $builder->where('name', 'like', "%$name%");
-            }
-        );
-    }
-
-    public function scopeFilterByLabel(Builder $builder, $label)
-    {
-        return $builder->when(
-            $label,
-            function (Builder $builder) use ($label) {
-                return $builder->where('label', 'like', "%$label%");
-            }
+            fn (Builder $builder) => $builder->where('name', 'like', "%$name%")
         );
     }
 
     /**
-     * Accessors
+     * @param  Builder<self>  $builder
      */
-    public function getCreatedAtLabelAttribute()
+    public function scopeFilterByLabel(Builder $builder, ?string $label): void
     {
-        if (empty($this->created_at)) {
-            return '';
-        }
-
-        return $this->created_at->format('d/m/Y H:i');
+        $builder->when(
+            $label,
+            fn (Builder $builder) => $builder->where('label', 'like', "%$label%")
+        );
     }
 }

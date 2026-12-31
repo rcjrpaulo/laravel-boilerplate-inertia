@@ -11,11 +11,13 @@ use App\Services\Roles\DestroyRolesService;
 use App\Services\Roles\ListRolesService;
 use App\Services\Roles\StoreRolesService;
 use App\Services\Roles\UpdateRolesService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class RoleController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $this->authorize('read_roles');
 
@@ -29,14 +31,14 @@ class RoleController extends Controller
         return Inertia::render('Role/Index', compact('roles'));
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->authorize('create_roles');
 
         return Inertia::render('Role/Create');
     }
 
-    public function store(StoreRoleRequest $storeRoleRequest)
+    public function store(StoreRoleRequest $storeRoleRequest): RedirectResponse
     {
         $this->authorize('create_roles');
 
@@ -47,24 +49,24 @@ class RoleController extends Controller
         return redirect(route('roles.show', $role));
     }
 
-    public function show(Role $role)
+    public function show(Role $role): Response
     {
         $this->authorize('read_roles');
 
         return Inertia::render('Role/Show', compact('role'));
     }
 
-    public function edit(Role $role)
+    public function edit(Role $role): Response
     {
         $this->authorize('update_roles');
 
         $groupPermissions = Permission::get()->groupBy('group_label');
-        $role->array_permissions = $role->permissions->pluck('id')->toArray();
+        $role->setAttribute('array_permissions', $role->permissions->pluck('id')->all());
 
         return Inertia::render('Role/Edit', compact('role', 'groupPermissions'));
     }
 
-    public function update(UpdateRoleRequest $updateRoleRequest, Role $role)
+    public function update(UpdateRoleRequest $updateRoleRequest, Role $role): RedirectResponse
     {
         $this->authorize('update_roles');
 
@@ -75,7 +77,7 @@ class RoleController extends Controller
         return redirect(route('roles.edit', $role));
     }
 
-    public function destroy(Role $role)
+    public function destroy(Role $role): RedirectResponse
     {
         $this->authorize('delete_roles');
 
@@ -86,7 +88,7 @@ class RoleController extends Controller
         return redirect(route('roles.index'));
     }
 
-    public function updatePermissions(Role $role)
+    public function updatePermissions(Role $role): RedirectResponse
     {
         $this->authorize('update_roles');
 

@@ -134,11 +134,11 @@ class Handler
             'logged_user_id' => auth()->user()->id ?? null,
             'logged_user_email' => auth()->user()->email ?? null,
             'request' => json_encode(request()->all()),
-            'url' => request()->url() ?? null,
-            'error_message' => $e->getMessage() ?? 'error_message not found',
-            'error_file' => $e->getFile() ?? 'error_file not found',
-            'error_line' => $e->getLine() ?? 'error_line not found',
-            'trace' => $e->getTraceAsString() ?? 'trace not found',
+            'url' => request()->url(),
+            'error_message' => $e->getMessage(),
+            'error_file' => $e->getFile(),
+            'error_line' => $e->getLine(),
+            'trace' => $e->getTraceAsString(),
         ];
 
         (new StoreExceptionsService)->run($systemsErrorsData);

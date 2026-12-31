@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCreatedAtLabel;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
@@ -11,12 +14,18 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens;
+    use HasCreatedAtLabel;
+
+    /** @use HasFactory<UserFactory> */
+    use HasFactory;
+
+    use Notifiable;
 
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -29,7 +38,7 @@ class User extends Authenticatable
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [
         'password',
@@ -39,7 +48,7 @@ class User extends Authenticatable
     /**
      * The attributes that should be cast to native types.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
@@ -51,42 +60,28 @@ class User extends Authenticatable
     ];
 
     /**
-     * Relationships
+     * @return BelongsTo<Role, $this>
      */
-    public function role()
+    public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
     }
 
     /**
-     * Scopes
+     * @param  Builder<self>  $builder
      */
-    public function scopeFilterByName(Builder $builder, $name)
+    public function scopeFilterByName(Builder $builder, ?string $name): void
     {
-        return $builder->when(
+        $builder->when(
             $name,
-            function (Builder $builder) use ($name) {
-                return $builder->where('name', 'like', "%$name%");
-            }
+            fn (Builder $builder) => $builder->where('name', 'like', "%$name%")
         );
-    }
-
-    /**
-     * Accessors
-     */
-    public function getCreatedAtLabelAttribute()
-    {
-        if (empty($this->created_at)) {
-            return '';
-        }
-
-        return $this->created_at->format('d/m/Y H:i');
     }
 
     /**
      * Endereço público da foto de perfil (null quando o usuário não tem foto).
      */
-    public function getPhotoUrlAttribute()
+    public function getPhotoUrlAttribute(): ?string
     {
         if (empty($this->photo)) {
             return null;
