@@ -8,8 +8,8 @@ import ResetPassword from '@/Pages/Auth/ResetPassword.vue';
 import VerifyEmail from '@/Pages/Auth/VerifyEmail.vue';
 import { mountWith } from './helpers';
 
-const submit = (wrapper) => wrapper.find('form').trigger('submit');
-const button = (wrapper) => wrapper.find('button[type=submit]');
+const submit = wrapper => wrapper.find('form').trigger('submit');
+const button = wrapper => wrapper.find('button[type=submit]');
 
 /**
  * Enquanto o envio está em andamento o botão fica apagado e desabilitado.
@@ -137,9 +137,13 @@ describe('Tela de esqueci a senha', () => {
     });
 
     it('mostra a confirmação de envio só quando o servidor devolve o status', async () => {
-        const sent = mountWith(ForgotPassword, { props: { status: 'Enviamos seu link de redefinição de senha por e-mail!' } });
+        const sent = mountWith(ForgotPassword, {
+            props: { status: 'Enviamos seu link de redefinição de senha por e-mail!' },
+        });
 
-        expect(sent.wrapper.find('.text-green-600').text()).toBe('Enviamos seu link de redefinição de senha por e-mail!');
+        expect(sent.wrapper.find('.text-green-600').text()).toBe(
+            'Enviamos seu link de redefinição de senha por e-mail!'
+        );
         expect(mountWith(ForgotPassword).wrapper.find('.text-green-600').exists()).toBe(false);
         await expectButtonFollowsProcessing(sent.wrapper, sent.inertia.forms[0]);
     });
@@ -147,7 +151,9 @@ describe('Tela de esqueci a senha', () => {
 
 describe('Tela de nova senha', () => {
     it('já vem com o token e o email do link e envia a nova senha', async () => {
-        const { wrapper, inertia } = mountWith(ResetPassword, { props: { email: 'client@client.com', token: 'meu-token' } });
+        const { wrapper, inertia } = mountWith(ResetPassword, {
+            props: { email: 'client@client.com', token: 'meu-token' },
+        });
         const form = inertia.forms[0];
 
         expect(wrapper.find('#email').element.value).toBe('client@client.com');

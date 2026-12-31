@@ -8,15 +8,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Permission extends Model
 {
-    use SoftDeletes;
     use HasFactory;
+    use SoftDeletes;
 
     protected $table = 'permissions';
 
     protected $fillable = [
         'name',
         'label',
-        'group_label'
+        'group_label',
     ];
 
     public function roles()

@@ -1,6 +1,10 @@
 <template>
-    <input type="checkbox" :value="value" v-model="proxyChecked"
-           class="rounded border-gray-300 text-indigo-600 shadow-xs focus:border-indigo-300 focus:ring-3 focus:ring-indigo-200/50">
+    <input
+        type="checkbox"
+        :value="value"
+        v-model="proxyChecked"
+        class="rounded border-gray-300 text-indigo-600 shadow-xs focus:border-indigo-300 focus:ring-3 focus:ring-indigo-200/50"
+    />
 </template>
 
 <script>
@@ -24,9 +28,9 @@ export default {
             },
 
             set(val) {
-                this.$emit("update:checked", val);
+                this.$emit('update:checked', val);
             },
         },
     },
-}
+};
 </script>

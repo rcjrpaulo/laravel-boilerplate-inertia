@@ -19,7 +19,7 @@ export const InertiaLink = defineComponent({
 export function makeRoute(current = 'dashboard') {
     return vi.fn((name, params) => {
         if (name === undefined) {
-            return { current: (candidate) => candidate === current };
+            return { current: candidate => candidate === current };
         }
 
         return params === undefined ? `/${name}` : `/${name}/${params}`;

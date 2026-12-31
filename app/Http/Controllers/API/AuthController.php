@@ -1,8 +1,6 @@
 <?php
 
-
 namespace App\Http\Controllers\API;
-
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\Auth\LoginRequest;
@@ -21,7 +19,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'role_id' => Role::defaultId(),
-            'password' => Hash::make($request->password)
+            'password' => Hash::make($request->password),
         ]);
 
         return response()->json(['user' => $user]);
@@ -37,8 +35,8 @@ class AuthController extends Controller
         }
 
         throw ValidationException::withMessages([
-                                                    'error' => 'The credentials sent are incorrect.'
-                                                ]);
+            'error' => 'The credentials sent are incorrect.',
+        ]);
     }
 
     public function logout()
@@ -62,4 +60,3 @@ class AuthController extends Controller
         return response()->json(['user' => auth()->user()]);
     }
 }
-

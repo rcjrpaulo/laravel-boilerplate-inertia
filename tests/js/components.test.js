@@ -67,9 +67,9 @@ describe('Checkbox', () => {
 
 describe('Dropdown', () => {
     const slots = { trigger: '<button id="abrir">Abrir</button>', content: '<span id="item">Item</span>' };
-    const panel = (wrapper) => wrapper.find('.absolute.z-50');
-    const overlay = (wrapper) => wrapper.find('.fixed.inset-0');
-    const esc = (keyCode) => document.dispatchEvent(new KeyboardEvent('keydown', { keyCode }));
+    const panel = wrapper => wrapper.find('.absolute.z-50');
+    const overlay = wrapper => wrapper.find('.fixed.inset-0');
+    const esc = keyCode => document.dispatchEvent(new KeyboardEvent('keydown', { keyCode }));
 
     it('começa fechado e abre/fecha ao clicar no gatilho', async () => {
         const wrapper = mount(Dropdown, { slots });
@@ -143,7 +143,10 @@ describe('Dropdown', () => {
 
 describe('DropdownLink', () => {
     it('é um link do Inertia que repassa destino, método e conteúdo', () => {
-        const { wrapper } = mountWith(DropdownLink, { slots: { default: 'Sair' }, props: { href: '/logout', method: 'post' } });
+        const { wrapper } = mountWith(DropdownLink, {
+            slots: { default: 'Sair' },
+            props: { href: '/logout', method: 'post' },
+        });
 
         expect(wrapper.element.tagName).toBe('A');
         expect(wrapper.text()).toBe('Sair');
@@ -199,7 +202,10 @@ describe('Label', () => {
 
 describe('NavLink e ResponsiveNavLink', () => {
     it('NavLink destaca o link da tela atual', () => {
-        const active = mountWith(NavLink, { props: { href: '/dashboard', active: true }, slots: { default: 'Dashboard' } }).wrapper;
+        const active = mountWith(NavLink, {
+            props: { href: '/dashboard', active: true },
+            slots: { default: 'Dashboard' },
+        }).wrapper;
         const inactive = mountWith(NavLink, { props: { href: '/users', active: false } }).wrapper;
 
         expect(active.attributes('href')).toBe('/dashboard');
@@ -210,7 +216,10 @@ describe('NavLink e ResponsiveNavLink', () => {
     });
 
     it('ResponsiveNavLink destaca o link da tela atual', () => {
-        const active = mountWith(ResponsiveNavLink, { props: { active: true }, slots: { default: 'Usuários' } }).wrapper;
+        const active = mountWith(ResponsiveNavLink, {
+            props: { active: true },
+            slots: { default: 'Usuários' },
+        }).wrapper;
         const inactive = mountWith(ResponsiveNavLink, { props: { active: false } }).wrapper;
 
         expect(active.text()).toBe('Usuários');
@@ -234,7 +243,7 @@ describe('ValidationErrors', () => {
         });
 
         expect(wrapper.text()).toContain('Whoops! Something went wrong.');
-        expect(wrapper.findAll('li').map((li) => li.text())).toEqual([
+        expect(wrapper.findAll('li').map(li => li.text())).toEqual([
             'O campo email é obrigatório.',
             'O campo senha é obrigatório.',
         ]);
@@ -253,8 +262,8 @@ describe('Pagination', () => {
         const { wrapper } = mountWith(Pagination, { props: { links } });
 
         const anchors = wrapper.findAll('a');
-        expect(anchors.map((a) => a.attributes('href'))).toEqual(['/users?page=1', '/users?page=2', '/users?page=2']);
-        expect(anchors.map((a) => a.text())).toEqual(['1', '2', 'Next']);
+        expect(anchors.map(a => a.attributes('href'))).toEqual(['/users?page=1', '/users?page=2', '/users?page=2']);
+        expect(anchors.map(a => a.text())).toEqual(['1', '2', 'Next']);
 
         const disabled = wrapper.find('span.text-gray-400');
         expect(disabled.text()).toBe('« Anterior');
@@ -272,7 +281,12 @@ describe('Pagination', () => {
 
     it('interpreta as setas que o Laravel manda como HTML também nos links', () => {
         const { wrapper } = mountWith(Pagination, {
-            props: { links: [{ url: '/users?page=2', label: 'Próximo &raquo;', active: false }, { url: null, label: 'Next', active: false }] },
+            props: {
+                links: [
+                    { url: '/users?page=2', label: 'Próximo &raquo;', active: false },
+                    { url: null, label: 'Next', active: false },
+                ],
+            },
         });
 
         expect(wrapper.find('a').text()).toBe('Próximo »');
@@ -282,7 +296,11 @@ describe('Pagination', () => {
 
 describe('Alert', () => {
     it('usa uma cor e um ícone para cada tipo de mensagem', () => {
-        for (const [type, color] of [['success', 'text-green-800'], ['warning', 'text-amber-800'], ['error', 'text-red-800']]) {
+        for (const [type, color] of [
+            ['success', 'text-green-800'],
+            ['warning', 'text-amber-800'],
+            ['error', 'text-red-800'],
+        ]) {
             const { wrapper } = mountWith(Alert, { props: { type }, slots: { default: 'Mensagem' } });
 
             expect(wrapper.attributes('role')).toBe('alert');
@@ -302,7 +320,10 @@ describe('Alert', () => {
 
 describe('Card', () => {
     it('mostra o título, as ações e o conteúdo', () => {
-        const { wrapper } = mountWith(Card, { props: { title: 'Usuários' }, slots: { actions: '<b>Adicionar</b>', default: '<p>Lista</p>' } });
+        const { wrapper } = mountWith(Card, {
+            props: { title: 'Usuários' },
+            slots: { actions: '<b>Adicionar</b>', default: '<p>Lista</p>' },
+        });
 
         expect(wrapper.find('header h2').text()).toBe('Usuários');
         expect(wrapper.find('header b').text()).toBe('Adicionar');

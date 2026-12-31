@@ -17,7 +17,7 @@ describe('Dashboard', () => {
 
 describe('Página inicial', () => {
     const props = { canLogin: true, canRegister: true, laravelVersion: '13.49.0', phpVersion: '8.6.1' };
-    const topLinks = (wrapper) => wrapper.findAll('.fixed a').map((a) => [a.text(), a.attributes('href')]);
+    const topLinks = wrapper => wrapper.findAll('.fixed a').map(a => [a.text(), a.attributes('href')]);
 
     it('visitante vê os links de entrar e cadastrar', () => {
         const { wrapper } = mountWith(Welcome, { props, page: { auth: { user: null } } });
@@ -29,7 +29,10 @@ describe('Página inicial', () => {
     });
 
     it('esconde o cadastro quando ele não está disponível', () => {
-        const { wrapper } = mountWith(Welcome, { props: { ...props, canRegister: false }, page: { auth: { user: null } } });
+        const { wrapper } = mountWith(Welcome, {
+            props: { ...props, canRegister: false },
+            page: { auth: { user: null } },
+        });
 
         expect(topLinks(wrapper)).toEqual([['Log in', '/login']]);
     });

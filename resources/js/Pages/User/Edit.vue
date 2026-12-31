@@ -8,23 +8,43 @@
             <form role="form" @submit.prevent="updateUser">
                 <div class="space-y-5 p-6">
                     <div class="flex flex-col items-center gap-4">
-                        <img :src="url || user.photo_url || '/images/profile.png'" alt="Foto do usuário" class="size-36 rounded-full object-cover shadow-sm ring-1 ring-gray-200">
-                        <input id="photo" ref="photo" name="photo" type="file" class="field-file max-w-sm" aria-label="Nova foto" @change="handleFileUpload()">
+                        <img
+                            :src="url || user.photo_url || '/images/profile.png'"
+                            alt="Foto do usuário"
+                            class="size-36 rounded-full object-cover shadow-sm ring-1 ring-gray-200"
+                        />
+                        <input
+                            id="photo"
+                            ref="photo"
+                            name="photo"
+                            type="file"
+                            class="field-file max-w-sm"
+                            aria-label="Nova foto"
+                            @change="handleFileUpload()"
+                        />
                     </div>
 
                     <div>
                         <label for="name" class="field-label">Nome</label>
-                        <input id="name" name="name" class="field" type="text" v-model="form.name" required>
+                        <input id="name" name="name" class="field" type="text" v-model="form.name" required />
                     </div>
 
                     <div>
                         <label for="email" class="field-label">Email</label>
-                        <input id="email" name="email" class="field" type="email" v-model="form.email" required>
+                        <input id="email" name="email" class="field" type="email" v-model="form.email" required />
                     </div>
 
                     <div>
                         <label for="password" class="field-label">Senha</label>
-                        <input id="password" name="password" class="field" type="password" autocomplete="new-password" placeholder="Insira uma nova senha caso queira alterar" v-model="form.password">
+                        <input
+                            id="password"
+                            name="password"
+                            class="field"
+                            type="password"
+                            autocomplete="new-password"
+                            placeholder="Insira uma nova senha caso queira alterar"
+                            v-model="form.password"
+                        />
                     </div>
 
                     <div>
@@ -44,9 +64,9 @@
 </template>
 
 <script>
-import Card from '@/Components/Card.vue'
-import PageHeader from '@/Components/PageHeader.vue'
-import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
+import Card from '@/Components/Card.vue';
+import PageHeader from '@/Components/PageHeader.vue';
+import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue';
 
 export default {
     props: {
@@ -63,7 +83,7 @@ export default {
             },
             photo: '',
             url: '',
-        }
+        };
     },
     components: {
         Card,
@@ -71,21 +91,21 @@ export default {
         BreezeAuthenticatedLayout,
     },
     mounted() {
-        this.form.name = this.user.name
-        this.form.role_id = this.user.role_id
-        this.form.email = this.user.email
+        this.form.name = this.user.name;
+        this.form.role_id = this.user.role_id;
+        this.form.email = this.user.email;
     },
     methods: {
         updateUser: function () {
             let formData = new FormData();
-            formData.append('photo', this.photo)
-            formData.append('name', this.form.name)
-            formData.append('email', this.form.email)
-            formData.append('role_id', this.form.role_id)
-            formData.append('password', this.form.password)
-            formData.append('_method', 'PUT')
+            formData.append('photo', this.photo);
+            formData.append('name', this.form.name);
+            formData.append('email', this.form.email);
+            formData.append('role_id', this.form.role_id);
+            formData.append('password', this.form.password);
+            formData.append('_method', 'PUT');
 
-            this.$inertia.post(route('users.update', this.user.id), formData)
+            this.$inertia.post(route('users.update', this.user.id), formData);
         },
         handleFileUpload: function () {
             this.photo = this.$refs.photo.files[0];
@@ -94,6 +114,6 @@ export default {
         selectNewPhoto() {
             this.$refs.photo.click();
         },
-    }
-}
+    },
+};
 </script>

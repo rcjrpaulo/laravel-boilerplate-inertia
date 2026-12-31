@@ -8,7 +8,15 @@
     <form @submit.prevent="submit">
         <div>
             <breeze-label for="password" value="Password" />
-            <breeze-input id="password" type="password" class="mt-1 block w-full" v-model="form.password" required autocomplete="current-password" autofocus />
+            <breeze-input
+                id="password"
+                type="password"
+                class="mt-1 block w-full"
+                v-model="form.password"
+                required
+                autocomplete="current-password"
+                autofocus
+            />
         </div>
 
         <div class="flex justify-end mt-4">
@@ -20,36 +28,36 @@
 </template>
 
 <script>
-    import BreezeButton from '@/Components/Button.vue'
-    import BreezeGuestLayout from "@/Layouts/Guest.vue"
-    import BreezeInput from '@/Components/Input.vue'
-    import BreezeLabel from '@/Components/Label.vue'
-    import BreezeValidationErrors from '@/Components/ValidationErrors.vue'
+import BreezeButton from '@/Components/Button.vue';
+import BreezeGuestLayout from '@/Layouts/Guest.vue';
+import BreezeInput from '@/Components/Input.vue';
+import BreezeLabel from '@/Components/Label.vue';
+import BreezeValidationErrors from '@/Components/ValidationErrors.vue';
 
-    export default {
-        layout: BreezeGuestLayout,
+export default {
+    layout: BreezeGuestLayout,
 
-        components: {
-            BreezeButton,
-            BreezeInput,
-            BreezeLabel,
-            BreezeValidationErrors,
+    components: {
+        BreezeButton,
+        BreezeInput,
+        BreezeLabel,
+        BreezeValidationErrors,
+    },
+
+    data() {
+        return {
+            form: this.$inertia.form({
+                password: '',
+            }),
+        };
+    },
+
+    methods: {
+        submit() {
+            this.form.post(this.route('password.confirm'), {
+                onFinish: () => this.form.reset(),
+            });
         },
-
-        data() {
-            return {
-                form: this.$inertia.form({
-                    password: '',
-                })
-            }
-        },
-
-        methods: {
-            submit() {
-                this.form.post(this.route('password.confirm'), {
-                    onFinish: () => this.form.reset(),
-                })
-            }
-        }
-    }
+    },
+};
 </script>

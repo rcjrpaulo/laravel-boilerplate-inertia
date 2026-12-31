@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Role extends Model
 {
-    use SoftDeletes;
     use HasFactory;
+    use SoftDeletes;
 
     /**
      * Papel dado a quem se cadastra sozinho (tela de registro e API).
@@ -21,9 +21,9 @@ class Role extends Model
 
     protected $fillable = [
         'name',
-        'label'
+        'label',
     ];
-    
+
     protected $appends = ['created_at_label'];
 
     /**
@@ -54,22 +54,22 @@ class Role extends Model
     {
         return $builder->when(
             $name,
-            function (Builder $builder) use($name) {
+            function (Builder $builder) use ($name) {
                 return $builder->where('name', 'like', "%$name%");
             }
         );
     }
-    
+
     public function scopeFilterByLabel(Builder $builder, $label)
     {
         return $builder->when(
             $label,
-            function (Builder $builder) use($label) {
+            function (Builder $builder) use ($label) {
                 return $builder->where('label', 'like', "%$label%");
             }
         );
     }
-    
+
     /**
      * Accessors
      */
@@ -78,7 +78,7 @@ class Role extends Model
         if (empty($this->created_at)) {
             return '';
         }
-        
+
         return $this->created_at->format('d/m/Y H:i');
     }
 }

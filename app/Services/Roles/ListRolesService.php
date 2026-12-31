@@ -1,8 +1,6 @@
 <?php
 
-
 namespace App\Services\Roles;
-
 
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Builder;

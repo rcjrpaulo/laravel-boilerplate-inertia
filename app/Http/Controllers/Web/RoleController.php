@@ -15,18 +15,17 @@ use Inertia\Inertia;
 
 class RoleController extends Controller
 {
-
     public function index()
     {
         $this->authorize('read_roles');
 
-        $roles = (new ListRolesService())->run(
+        $roles = (new ListRolesService)->run(
             request()->query(),
             [],
             request()->get('pagination', true),
             request()->get('items_per_page', 20)
         );
-    
+
         return Inertia::render('Role/Index', compact('roles'));
     }
 
@@ -41,7 +40,7 @@ class RoleController extends Controller
     {
         $this->authorize('create_roles');
 
-        $role = (new StoreRolesService())->run($storeRoleRequest->validated());
+        $role = (new StoreRolesService)->run($storeRoleRequest->validated());
 
         session()->flash('success', 'Papel criado com sucesso !');
 
@@ -61,7 +60,7 @@ class RoleController extends Controller
 
         $groupPermissions = Permission::get()->groupBy('group_label');
         $role->array_permissions = $role->permissions->pluck('id')->toArray();
-    
+
         return Inertia::render('Role/Edit', compact('role', 'groupPermissions'));
     }
 
@@ -69,7 +68,7 @@ class RoleController extends Controller
     {
         $this->authorize('update_roles');
 
-        $role = (new UpdateRolesService())->run($role, $updateRoleRequest->validated());
+        $role = (new UpdateRolesService)->run($role, $updateRoleRequest->validated());
 
         session()->flash('success', 'Papel atualizado com sucesso !');
 
@@ -80,7 +79,7 @@ class RoleController extends Controller
     {
         $this->authorize('delete_roles');
 
-        (new DestroyRolesService())->run($role);
+        (new DestroyRolesService)->run($role);
 
         session()->flash('success', 'Papel deletado com sucesso !');
 

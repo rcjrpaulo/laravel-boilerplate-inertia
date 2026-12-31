@@ -24,7 +24,12 @@ const groupPermissions = {
 describe('Lista de papéis', () => {
     it('mostra id, nome, label e data de cada papel', () => {
         const { wrapper } = mountWith(RoleIndex, { props: { roles } });
-        const rows = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').slice(0, 4).map((td) => td.text()));
+        const rows = wrapper.findAll('tbody tr').map(tr =>
+            tr
+                .findAll('td')
+                .slice(0, 4)
+                .map(td => td.text())
+        );
 
         expect(rows).toEqual([
             ['1', 'admin', 'Administrador', '24/12/2026 18:05'],
@@ -34,9 +39,18 @@ describe('Lista de papéis', () => {
 
     it('tem links para adicionar, ver e editar, e a paginação', () => {
         const { wrapper } = mountWith(RoleIndex, { props: { roles } });
-        const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
+        const hrefs = wrapper.findAll('a').map(a => a.attributes('href'));
 
-        expect(hrefs).toEqual(expect.arrayContaining(['/roles.create', '/roles.show/1', '/roles.edit/1', '/roles.show/2', '/roles.edit/2', '/roles?page=1']));
+        expect(hrefs).toEqual(
+            expect.arrayContaining([
+                '/roles.create',
+                '/roles.show/1',
+                '/roles.edit/1',
+                '/roles.show/2',
+                '/roles.edit/2',
+                '/roles?page=1',
+            ])
+        );
     });
 
     it('deleta o papel da linha clicada', async () => {
@@ -52,7 +66,11 @@ describe('Lista de papéis', () => {
         const { wrapper, inertia } = mountWith(RoleIndex, { props: { roles } });
 
         await wrapper.find('#filter_name').setValue('Clien');
-        await wrapper.findAll('button').find((button) => button.text() === 'Filtrar').element.closest('form').dispatchEvent(new Event('submit'));
+        await wrapper
+            .findAll('button')
+            .find(button => button.text() === 'Filtrar')
+            .element.closest('form')
+            .dispatchEvent(new Event('submit'));
 
         expect(inertia.get).toHaveBeenCalledWith('/roles.index', { name: '', email: '', label: 'Clien' });
     });
@@ -67,13 +85,13 @@ describe('Criar papel', () => {
         await wrapper.find('form[role=form]').trigger('submit');
 
         expect(inertia.post).toHaveBeenCalledWith('/roles.store', { name: 'editor', label: 'Editor' });
-        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toContain('/roles.index');
+        expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/roles.index');
     });
 });
 
 describe('Editar papel', () => {
     const role = { id: 2, name: 'client', label: 'Cliente', array_permissions: [2] };
-    const forms = (wrapper) => wrapper.findAll('form[role=form]');
+    const forms = wrapper => wrapper.findAll('form[role=form]');
 
     it('começa com nome, label e permissões atuais do papel', async () => {
         const { wrapper } = mountWith(RoleEdit, { props: { role, groupPermissions } });
@@ -81,7 +99,7 @@ describe('Editar papel', () => {
 
         expect(wrapper.find('#name').element.value).toBe('client');
         expect(wrapper.find('#label').element.value).toBe('Cliente');
-        expect(wrapper.findAll('input[type=checkbox]').map((box) => [box.element.value, box.element.checked])).toEqual([
+        expect(wrapper.findAll('input[type=checkbox]').map(box => [box.element.value, box.element.checked])).toEqual([
             ['1', false],
             ['2', true],
             ['5', false],
@@ -91,8 +109,12 @@ describe('Editar papel', () => {
     it('mostra as permissões agrupadas com seus nomes', () => {
         const { wrapper } = mountWith(RoleEdit, { props: { role, groupPermissions } });
 
-        expect(wrapper.findAll('fieldset legend').map((p) => p.text())).toEqual(['Usuários', 'Grupos']);
-        expect(wrapper.findAll('fieldset label').map((label) => label.text())).toEqual(['Criar Usuários', 'Ver Usuários', 'Criar Grupos']);
+        expect(wrapper.findAll('fieldset legend').map(p => p.text())).toEqual(['Usuários', 'Grupos']);
+        expect(wrapper.findAll('fieldset label').map(label => label.text())).toEqual([
+            'Criar Usuários',
+            'Ver Usuários',
+            'Criar Grupos',
+        ]);
     });
 
     it('atualiza nome e label por PUT', async () => {
@@ -103,11 +125,18 @@ describe('Editar papel', () => {
         await forms(wrapper)[0].trigger('submit');
 
         expect(inertia.post).toHaveBeenCalledTimes(1);
-        expect(inertia.post).toHaveBeenCalledWith('/roles.update/2', { name: 'customer', label: 'Freguês', password: '', _method: 'PUT' });
+        expect(inertia.post).toHaveBeenCalledWith('/roles.update/2', {
+            name: 'customer',
+            label: 'Freguês',
+            password: '',
+            _method: 'PUT',
+        });
     });
 
     it('envia as permissões marcadas para a rota de permissões', async () => {
-        const { wrapper, inertia } = mountWith(RoleEdit, { props: { role: { ...role, array_permissions: [2] }, groupPermissions } });
+        const { wrapper, inertia } = mountWith(RoleEdit, {
+            props: { role: { ...role, array_permissions: [2] }, groupPermissions },
+        });
         const boxes = wrapper.findAll('input[type=checkbox]');
 
         await boxes[2].setValue(true);
@@ -124,9 +153,9 @@ describe('Ver papel', () => {
         const { wrapper } = mountWith(RoleShow, { props: { role: { id: 2, name: 'client', label: 'Cliente' } } });
         const inputs = wrapper.findAll('form[role=form] input');
 
-        expect(inputs.map((input) => input.element.value)).toEqual(['client', 'Cliente']);
-        expect(inputs.every((input) => input.element.disabled)).toBe(true);
-        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toContain('/roles.index');
+        expect(inputs.map(input => input.element.value)).toEqual(['client', 'Cliente']);
+        expect(inputs.every(input => input.element.disabled)).toBe(true);
+        expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/roles.index');
         expect(wrapper.vm.form).toEqual({ name: '', role_id: '', email: '', password: '' });
     });
 });

@@ -1,8 +1,6 @@
 <?php
 
-
 namespace App\Services\Users;
-
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;

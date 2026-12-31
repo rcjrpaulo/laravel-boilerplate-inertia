@@ -11,9 +11,9 @@
 </template>
 
 <script>
-import Card from '@/Components/Card.vue'
-import PageHeader from '@/Components/PageHeader.vue'
-import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue'
+import Card from '@/Components/Card.vue';
+import PageHeader from '@/Components/PageHeader.vue';
+import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue';
 
 export default {
     components: {
@@ -21,5 +21,5 @@ export default {
         Card,
         PageHeader,
     },
-}
+};
 </script>

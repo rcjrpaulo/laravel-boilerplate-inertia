@@ -12,8 +12,20 @@ const roles = [
 
 const users = {
     data: [
-        { id: 1, name: 'Usuário Administrador', email: 'admin@admin.com', role: { label: 'Administrador' }, created_at_label: '24/12/2026 18:05' },
-        { id: 2, name: 'Usuário Cliente', email: 'client@client.com', role: { label: 'Cliente' }, created_at_label: '25/12/2026 09:00' },
+        {
+            id: 1,
+            name: 'Usuário Administrador',
+            email: 'admin@admin.com',
+            role: { label: 'Administrador' },
+            created_at_label: '24/12/2026 18:05',
+        },
+        {
+            id: 2,
+            name: 'Usuário Cliente',
+            email: 'client@client.com',
+            role: { label: 'Cliente' },
+            created_at_label: '25/12/2026 09:00',
+        },
         { id: 3, name: 'Sem Papel', email: 'sem@papel.com', role: null, created_at_label: '25/12/2026 10:00' },
     ],
     links: [
@@ -27,12 +39,12 @@ beforeEach(() => {
 });
 
 describe('Lista de usuários', () => {
-    const rows = (wrapper) => wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()));
+    const rows = wrapper => wrapper.findAll('tbody tr').map(tr => tr.findAll('td').map(td => td.text()));
 
     it('mostra id, nome, email, papel e data de cada usuário', () => {
         const { wrapper } = mountWith(UserIndex, { props: { users } });
 
-        expect(rows(wrapper).map((cells) => cells.slice(0, 5))).toEqual([
+        expect(rows(wrapper).map(cells => cells.slice(0, 5))).toEqual([
             ['1', 'Usuário Administrador', 'admin@admin.com', 'Administrador', '24/12/2026 18:05'],
             ['2', 'Usuário Cliente', 'client@client.com', 'Cliente', '25/12/2026 09:00'],
             ['3', 'Sem Papel', 'sem@papel.com', '', '25/12/2026 10:00'],
@@ -41,9 +53,17 @@ describe('Lista de usuários', () => {
 
     it('tem links para adicionar, ver e editar', () => {
         const { wrapper } = mountWith(UserIndex, { props: { users } });
-        const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
+        const hrefs = wrapper.findAll('a').map(a => a.attributes('href'));
 
-        expect(hrefs).toEqual(expect.arrayContaining(['/users.create', '/users.show/2', '/users.edit/2', '/users.show/3', '/users.edit/3']));
+        expect(hrefs).toEqual(
+            expect.arrayContaining([
+                '/users.create',
+                '/users.show/2',
+                '/users.edit/2',
+                '/users.show/3',
+                '/users.edit/3',
+            ])
+        );
     });
 
     it('não deixa o usuário logado deletar a si mesmo', () => {
@@ -67,7 +87,11 @@ describe('Lista de usuários', () => {
         const { wrapper, inertia } = mountWith(UserIndex, { props: { users } });
 
         await wrapper.find('#filter_name').setValue('Cliente');
-        await wrapper.findAll('button').find((button) => button.text() === 'Filtrar').element.closest('form').dispatchEvent(new Event('submit'));
+        await wrapper
+            .findAll('button')
+            .find(button => button.text() === 'Filtrar')
+            .element.closest('form')
+            .dispatchEvent(new Event('submit'));
 
         expect(inertia.get).toHaveBeenCalledWith('/users.index', { name: 'Cliente', email: '' });
     });
@@ -91,11 +115,11 @@ describe('Criar usuário', () => {
     it('lista os papéis para escolha', () => {
         const { wrapper } = mountWith(UserCreate, { props: { roles } });
 
-        expect(wrapper.findAll('#role_id option').map((option) => [option.element.value, option.text()])).toEqual([
+        expect(wrapper.findAll('#role_id option').map(option => [option.element.value, option.text()])).toEqual([
             ['1', 'Administrador'],
             ['2', 'Cliente'],
         ]);
-        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toContain('/users.index');
+        expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/users.index');
     });
 
     it('sem foto, envia os dados do formulário', async () => {
@@ -161,12 +185,14 @@ describe('Editar usuário', () => {
         expect(wrapper.find('#email').element.value).toBe('client@client.com');
         expect(wrapper.find('#role_id').element.value).toBe('2');
         expect(wrapper.find('#password').element.value).toBe('');
-        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toContain('/users.index');
+        expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/users.index');
     });
 
     it('mostra a foto atual, ou a imagem padrão quando não há foto', () => {
         const withoutPhoto = mountWith(UserEdit, { props: { user, roles } }).wrapper;
-        const withPhoto = mountWith(UserEdit, { props: { user: { ...user, photo_url: '/storage/files/user/2/foto.png' }, roles } }).wrapper;
+        const withPhoto = mountWith(UserEdit, {
+            props: { user: { ...user, photo_url: '/storage/files/user/2/foto.png' }, roles },
+        }).wrapper;
 
         expect(withoutPhoto.find('form[role=form] img').attributes('src')).toBe('/images/profile.png');
         expect(withPhoto.find('form[role=form] img').attributes('src')).toBe('/storage/files/user/2/foto.png');
@@ -221,18 +247,28 @@ describe('Editar usuário', () => {
 });
 
 describe('Ver usuário', () => {
-    const user = { id: 2, name: 'Usuário Cliente', email: 'client@client.com', role: { label: 'Cliente' }, photo_url: '/storage/files/user/2/foto.png' };
+    const user = {
+        id: 2,
+        name: 'Usuário Cliente',
+        email: 'client@client.com',
+        role: { label: 'Cliente' },
+        photo_url: '/storage/files/user/2/foto.png',
+    };
 
     it('mostra os dados do usuário em campos bloqueados', () => {
         const { wrapper } = mountWith(UserShow, { props: { user } });
 
-        for (const [id, value] of [['#name', 'Usuário Cliente'], ['#email', 'client@client.com'], ['#role_id', 'Cliente']]) {
+        for (const [id, value] of [
+            ['#name', 'Usuário Cliente'],
+            ['#email', 'client@client.com'],
+            ['#role_id', 'Cliente'],
+        ]) {
             expect(wrapper.find(id).element.value).toBe(value);
             expect(wrapper.find(id).element.disabled).toBe(true);
         }
 
         expect(wrapper.find('form[role=form] img').attributes('src')).toBe('/storage/files/user/2/foto.png');
-        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toContain('/users.index');
+        expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/users.index');
         expect(wrapper.vm.form).toEqual({ name: '', role_id: '', email: '', password: '' });
     });
 

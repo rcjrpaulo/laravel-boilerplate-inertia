@@ -15,15 +15,15 @@ describe('Layout Guest', () => {
 
 describe('Layout Authenticated', () => {
     const slots = { default: '<p id="conteudo">Conteúdo</p>' };
-    const alerts = (wrapper, type) => wrapper.findAll(`[role=alert][data-type=${type}]`).map((alert) => alert.text());
-    const openModal = (wrapper) => wrapper.find('#open-photo-modal').trigger('click');
+    const alerts = (wrapper, type) => wrapper.findAll(`[role=alert][data-type=${type}]`).map(alert => alert.text());
+    const openModal = wrapper => wrapper.find('#open-photo-modal').trigger('click');
 
     it('mostra o menu, o nome do usuário e o conteúdo da tela', () => {
         const { wrapper } = mountWith(Authenticated, { slots });
 
         expect(wrapper.find('#open-photo-modal').text()).toBe('Usuário Administrador');
         expect(wrapper.find('main #conteudo').text()).toBe('Conteúdo');
-        expect(wrapper.findAll('#menu nav a').map((a) => [a.text(), a.attributes('href')])).toEqual([
+        expect(wrapper.findAll('#menu nav a').map(a => [a.text(), a.attributes('href')])).toEqual([
             ['Dashboard', '/dashboard'],
             ['Usuários', '/users.index'],
             ['Papéis', '/roles.index'],
@@ -32,14 +32,14 @@ describe('Layout Authenticated', () => {
 
     it('destaca no menu só a área em que o usuário está', () => {
         const { wrapper } = mountWith(Authenticated, { slots, current: 'users.*' });
-        const highlighted = wrapper.findAll('#menu nav a').filter((a) => a.classes('bg-indigo-600'));
+        const highlighted = wrapper.findAll('#menu nav a').filter(a => a.classes('bg-indigo-600'));
 
-        expect(highlighted.map((a) => a.text())).toEqual(['Usuários']);
+        expect(highlighted.map(a => a.text())).toEqual(['Usuários']);
     });
 
     it('o botão Sair faz logout por POST', () => {
         const { wrapper } = mountWith(Authenticated, { slots });
-        const logout = wrapper.findAll('a').find((a) => a.text() === 'Sair');
+        const logout = wrapper.findAll('a').find(a => a.text() === 'Sair');
 
         expect(logout.attributes('href')).toBe('/logout');
         expect(logout.attributes('data-method')).toBe('post');
@@ -92,7 +92,10 @@ describe('Layout Authenticated', () => {
         expect(modal().exists()).toBe(false);
 
         await openModal(wrapper);
-        await modal().findAll('button').find((button) => button.text() === 'Fechar').trigger('click');
+        await modal()
+            .findAll('button')
+            .find(button => button.text() === 'Fechar')
+            .trigger('click');
         expect(modal().exists()).toBe(false);
 
         await openModal(wrapper);
@@ -102,7 +105,7 @@ describe('Layout Authenticated', () => {
 
     it('a tecla Esc fecha o modal, e as outras teclas não', async () => {
         const { wrapper } = mountWith(Authenticated, { slots });
-        const press = async (key) => {
+        const press = async key => {
             document.dispatchEvent(new KeyboardEvent('keydown', { key }));
             await wrapper.vm.$nextTick();
         };
@@ -127,10 +130,14 @@ describe('Layout Authenticated', () => {
 
     describe('botão do menu', () => {
         const originalWidth = window.innerWidth;
-        const toggle = (wrapper) => wrapper.find('#toggle-menu').trigger('click');
+        const toggle = wrapper => wrapper.find('#toggle-menu').trigger('click');
 
-        beforeEach(() => { window.innerWidth = 1280; });
-        afterEach(() => { window.innerWidth = originalWidth; });
+        beforeEach(() => {
+            window.innerWidth = 1280;
+        });
+        afterEach(() => {
+            window.innerWidth = originalWidth;
+        });
 
         it('no computador recolhe o menu, e a escolha vale para a próxima página', async () => {
             const first = mountWith(Authenticated, { slots }).wrapper;
@@ -163,7 +170,9 @@ describe('Layout Authenticated', () => {
 
     it('só mostra o cabeçalho quando a tela define um', () => {
         const without = mountWith(Authenticated, { slots }).wrapper;
-        const withHeader = mountWith(Authenticated, { slots: { ...slots, header: '<h1 id="titulo">Usuários</h1>' } }).wrapper;
+        const withHeader = mountWith(Authenticated, {
+            slots: { ...slots, header: '<h1 id="titulo">Usuários</h1>' },
+        }).wrapper;
 
         expect(without.find('main h1').exists()).toBe(false);
         expect(withHeader.find('main #titulo').text()).toBe('Usuários');
@@ -178,7 +187,13 @@ describe('Layout Authenticated', () => {
     it('mostra as mensagens de sucesso, aviso e erro vindas do servidor', () => {
         const { wrapper } = mountWith(Authenticated, {
             slots,
-            page: { flash: { success: 'Usuário criado com sucesso !', warning: 'Atenção', error: 'Houve um erro inesperado' } },
+            page: {
+                flash: {
+                    success: 'Usuário criado com sucesso !',
+                    warning: 'Atenção',
+                    error: 'Houve um erro inesperado',
+                },
+            },
         });
 
         expect(alerts(wrapper, 'success')).toEqual(['Usuário criado com sucesso !']);

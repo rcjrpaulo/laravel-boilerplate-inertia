@@ -54,7 +54,7 @@ class PermissionSeeder extends Seeder
                 'name' => 'delete_roles',
                 'label' => 'Deletar Grupos',
                 'group_label' => 'Grupos',
-            ]
+            ],
         ];
 
         foreach ($permissions as $permission) {
