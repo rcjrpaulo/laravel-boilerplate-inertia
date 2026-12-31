@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Exceptions\WebResponseNotifyClientException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\StoreUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
@@ -84,6 +85,10 @@ class UserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         $this->authorize('delete_users');
+
+        if ($user->is(request()->user())) {
+            throw new WebResponseNotifyClientException('Você não pode deletar o próprio usuário.');
+        }
 
         (new DestroyUserService)->run($user);
 

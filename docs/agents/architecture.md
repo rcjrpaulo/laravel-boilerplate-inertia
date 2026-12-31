@@ -48,8 +48,9 @@ As telas de `Auth/` não têm serviço. Vieram do Breeze e seguem como o pacote 
 
 ## Decisões que valem saber
 
-- **Permissões na tabela, sem Policy.** A regra depende só do papel de quem pede, não do registro. Se surgir regra por
-  registro ("só o dono edita"), aí sim crie uma Policy.
+- **Permissões na tabela, sem Policy.** A regra depende só do papel de quem pede, não do registro. A exceção é uma só:
+  ninguém deleta o próprio usuário, conferido em `UserController::destroy`. Se surgir outra regra por registro ("só o
+  dono edita"), aí sim crie uma Policy.
 - **Sem permissão, a web volta com aviso em vez de mostrar 403.** O mesmo vale para página inexistente. É o comportamento do
   `Handler`, coberto por `ErrorHandlingTest`.
 - **`Model::preventLazyLoading`**: carregue relacionamento com `with()` ou `load()` antes de mandar para a tela.

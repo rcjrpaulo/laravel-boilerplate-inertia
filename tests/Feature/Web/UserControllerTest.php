@@ -308,6 +308,20 @@ class UserControllerTest extends TestCase
         Storage::disk('public')->assertMissing($photo);
     }
 
+    public function test_ninguem_deleta_o_proprio_usuario_nem_por_requisicao_direta(): void
+    {
+        $eu = User::findOrFail(auth()->id());
+
+        $this->from(route('users.index'))
+            ->delete(route('users.destroy', $eu))
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error', 'Você não pode deletar o próprio usuário.')
+            ->assertSessionMissing('success');
+
+        $this->assertDatabaseHas('users', ['id' => $eu->id]);
+        $this->assertAuthenticatedAs($eu);
+    }
+
     public function test_lista_filtra_por_nome_e_mantem_o_filtro_na_paginacao(): void
     {
         User::factory()->create(['name' => 'Fulano de Tal']);

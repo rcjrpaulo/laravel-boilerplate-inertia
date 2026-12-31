@@ -12,6 +12,7 @@ use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -93,6 +94,17 @@ class Handler
 
         if ($e instanceof NotFoundHttpException) {
             return response()->json(['error' => 'Not found'], 404);
+        }
+
+        // Erro de HTTP do framework (método não permitido, limite de requisições...): mantém o status e os cabeçalhos
+        if ($e instanceof HttpExceptionInterface) {
+            $statusCode = $e->getStatusCode();
+
+            return response()->json(
+                ['error' => Response::$statusTexts[$statusCode] ?? 'Houve um erro inesperado'],
+                $statusCode,
+                $e->getHeaders()
+            );
         }
 
         if ($e instanceof ApiResponseNotifyClientException) {

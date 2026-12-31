@@ -239,7 +239,7 @@ Resumo do que o sistema faz hoje. Cada regra aponta para o código onde ela est�
 - `POST /api/auth/login`: e-mail e senha. Devolve um token do Sanctum. Credenciais erradas devolvem 422.
 - `GET /api/auth/user`, `POST /api/auth/logout` e `POST /api/auth/logout-all-devices` exigem o token (`Authorization: Bearer ...`). O logout apaga só o token usado; o "todos os dispositivos" apaga todos os tokens do usuário.
 - Limite de 600 requisições por minuto (`bootstrap/app.php`).
-- Erros da API sempre vêm em JSON no formato `{"error": ...}`: 401 sem token, 422 com os erros de validação, 404 para rota que não existe e 500 com "Houve um erro inesperado" para o resto (`Handler::renderForApi`).
+- Erros da API sempre vêm em JSON no formato `{"error": ...}`: 401 sem token, 422 com os erros de validação, 404 para rota que não existe, 405 para método errado, 429 acima do limite de requisições e 500 com "Houve um erro inesperado" para o resto (`Handler::renderForApi`).
 
 ### Erros e mensagens
 

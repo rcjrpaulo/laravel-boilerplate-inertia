@@ -75,6 +75,22 @@ class ErrorHandlingTest extends TestCase
         }
     }
 
+    public function test_api_mantem_o_status_dos_erros_de_http_do_framework(): void
+    {
+        $this->getJson('/api/auth/login')
+            ->assertStatus(405)
+            ->assertHeader('Allow', 'POST')
+            ->assertExactJson(['error' => 'Method Not Allowed']);
+
+        Route::middleware(['api', 'throttle:1,1,limitada'])->get('api/_teste/limitada', fn () => 'ok');
+
+        $this->getJson('/api/_teste/limitada')->assertOk();
+        $this->getJson('/api/_teste/limitada')
+            ->assertStatus(429)
+            ->assertHeader('Retry-After')
+            ->assertExactJson(['error' => 'Too Many Requests']);
+    }
+
     public function test_api_mostra_o_detalhe_do_erro_no_ambiente_local(): void
     {
         $this->app['env'] = 'local';
