@@ -1,5 +1,7 @@
 # Laravel Boilerplate (Inertia + Vue 3)
 
+[![CI](https://github.com/rcjrpaulo/laravel-boilerplate-inertia/actions/workflows/ci.yml/badge.svg)](https://github.com/rcjrpaulo/laravel-boilerplate-inertia/actions/workflows/ci.yml)
+
 Boilerplate de painel administrativo com Laravel, Inertia e Vue 3, com o visual feito em Tailwind CSS 4.
 Já vem com login, cadastro de usuários, papéis (roles) e permissões, e uma API de autenticação com Laravel Sanctum.
 
@@ -14,6 +16,19 @@ Prints do projeto rodando localmente, com dados fictícios.
 | Login | Novo usuário | Papéis e permissões | No celular |
 | --- | --- | --- | --- |
 | <img src="docs/prints/login.png" alt="Tela de login" height="300"> | <img src="docs/prints/novo-usuario.png" alt="Formulário de criação de usuário" height="300"> | <img src="docs/prints/permissoes.png" alt="Edição de um papel e das permissões dele" height="300"> | <img src="docs/prints/celular.png" alt="Lista de usuários no celular" height="300"> |
+
+## Destaques técnicos
+
+- **Permissões que vêm do banco**: cada linha da tabela `permissions` vira um Gate, e toda ação do painel é conferida no
+  servidor. Criar uma permissão não exige código novo no controle de acesso.
+- **Uma classe por ação** em `app/Services`, com validação em Form Requests e controllers que só coordenam.
+- **Erros em um lugar só**: o mesmo `Handler` devolve aviso na tela (web) ou JSON (API), sem mostrar detalhe técnico fora
+  do ambiente local.
+- **Duas suítes de teste**, PHPUnit e Vitest, cada uma com mínimo de 99% de cobertura.
+- **Análise estática e lint**: Larastan no nível 8 sem baseline e ESLint com `eslint-plugin-vue` sem avisos.
+
+As decisões de arquitetura, com o motivo de cada uma, estão em
+[`docs/agents/architecture.md`](docs/agents/architecture.md).
 
 ## Stack e versões
 
@@ -30,13 +45,14 @@ Prints do projeto rodando localmente, com dados fictícios.
 | Ícones | Lucide (`@lucide/vue`) | 1 |
 | Testes PHP | PHPUnit (cobertura com pcov) | 13 |
 | Testes JavaScript | Vitest + Vue Test Utils | 5 / 2 |
-| JavaScript | Node.js | 24 |
+| Qualidade | Pint, Larastan, ESLint, Prettier, Husky | 1 / 3 / 10 / 3 / 9 |
+| JavaScript | Node.js | 22 ou mais novo |
 
 As versões exatas estão em `composer.lock` e `package-lock.json`.
 
 ## Como rodar
 
-Você precisa de PHP 8.4+ (com `pdo_sqlite` ou `pdo_mysql`, `mbstring`), Composer 2 e Node.js 24.
+Você precisa de PHP 8.4+ (com `pdo_sqlite` ou `pdo_mysql`, `mbstring`), Composer 2 e Node.js 22 ou mais novo.
 
 ```bash
 # na raiz do projeto faça um arquivo .env com base no exemplo
@@ -129,7 +145,38 @@ O que entra na conta da cobertura:
 
 O mínimo do PHP fica em `tests/coverage-check.php` (chamado pelo script `test:coverage` do `composer.json`) e o do JavaScript em `vitest.config.js`.
 
-Sem PHP na máquina, dá para rodar a cobertura com Docker (imagem `php:8.6-cli` com as extensões `mbstring`, `pdo_sqlite` e `pcov`).
+Sem PHP na máquina, dá para rodar com Docker. Crie a imagem uma vez:
+
+```bash
+$ docker build -t boilerplate-inertia-cobertura -f Dockerfile.coverage .
+$ docker run --rm -v "$PWD":/app boilerplate-inertia-cobertura composer install
+
+# testes PHP com cobertura
+$ docker run --rm -v "$PWD":/app boilerplate-inertia-cobertura
+```
+
+## Desenvolvimento
+
+| Comando | O que faz |
+| --- | --- |
+| `composer lint` / `composer format` | Confere / corrige a formatação do PHP |
+| `composer analyse` | Análise estática com Larastan |
+| `composer test:coverage` | Testes PHP com cobertura mínima de 99% |
+| `npm run lint` / `npm run lint:fix` | ESLint no JavaScript e no Vue / com correção |
+| `npm run format:check` / `npm run format` | Confere / corrige a formatação do JavaScript |
+| `npm run coverage` | Testes Vue com cobertura mínima de 99% |
+
+Ligue os hooks do Git uma vez, depois de clonar (o `.npmrc` não deixa o npm fazer isso sozinho):
+
+```bash
+$ npm ci && npm run prepare
+```
+
+Eles conferem a mensagem do commit (Conventional Commits), os arquivos alterados e, no push, lint, análise e cobertura.
+Sem PHP na máquina, os hooks usam a imagem Docker criada acima. O mesmo vale para os comandos do Composer:
+`.husky/com-php.sh composer lint`.
+
+Arquitetura, convenções de teste e regras para quem contribui (pessoas e agentes de IA): [`AGENTS.md`](AGENTS.md).
 
 ## Regras de negócio
 
