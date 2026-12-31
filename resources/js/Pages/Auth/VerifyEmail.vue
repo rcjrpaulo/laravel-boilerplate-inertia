@@ -4,7 +4,7 @@
         just emailed to you? If you didn't receive the email, we will gladly send you another.
     </div>
 
-    <div class="mb-4 font-medium text-sm text-green-600" v-if="verificationLinkSent">
+    <div v-if="verificationLinkSent" class="mb-4 font-medium text-sm text-green-600">
         A new verification link has been sent to the email address you provided during registration.
     </div>
 
@@ -30,14 +30,13 @@ import BreezeButton from '@/Components/Button.vue';
 import BreezeGuestLayout from '@/Layouts/Guest.vue';
 
 export default {
-    layout: BreezeGuestLayout,
-
     components: {
         BreezeButton,
     },
+    layout: BreezeGuestLayout,
 
     props: {
-        status: String,
+        status: { type: String, default: null },
     },
 
     data() {
@@ -46,15 +45,15 @@ export default {
         };
     },
 
-    methods: {
-        submit() {
-            this.form.post(this.route('verification.send'));
-        },
-    },
-
     computed: {
         verificationLinkSent() {
             return this.status === 'verification-link-sent';
+        },
+    },
+
+    methods: {
+        submit() {
+            this.form.post(this.route('verification.send'));
         },
     },
 };

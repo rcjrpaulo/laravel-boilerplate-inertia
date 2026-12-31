@@ -8,6 +8,8 @@
 
 <script>
 export default {
-    props: ['message'],
+    props: {
+        message: { type: String, default: null },
+    },
 };
 </script>

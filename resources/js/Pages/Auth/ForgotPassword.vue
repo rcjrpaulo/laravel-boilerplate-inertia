@@ -15,9 +15,9 @@
             <breeze-label for="email" value="Email" />
             <breeze-input
                 id="email"
+                v-model="form.email"
                 type="email"
                 class="mt-1 block w-full"
-                v-model="form.email"
                 required
                 autofocus
                 autocomplete="username"
@@ -40,17 +40,16 @@ import BreezeLabel from '@/Components/Label.vue';
 import BreezeValidationErrors from '@/Components/ValidationErrors.vue';
 
 export default {
-    layout: BreezeGuestLayout,
-
     components: {
         BreezeButton,
         BreezeInput,
         BreezeLabel,
         BreezeValidationErrors,
     },
+    layout: BreezeGuestLayout,
 
     props: {
-        status: String,
+        status: { type: String, default: null },
     },
 
     data() {

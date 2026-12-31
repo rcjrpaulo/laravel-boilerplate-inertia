@@ -9,30 +9,30 @@
                 <div class="space-y-5 p-6">
                     <div>
                         <label for="name" class="field-label">Nome</label>
-                        <input id="name" name="name" class="field" type="text" v-model="form.name" required />
+                        <input id="name" v-model="form.name" name="name" class="field" type="text" required />
                     </div>
 
                     <div>
                         <label for="email" class="field-label">Email</label>
-                        <input id="email" name="email" class="field" type="email" v-model="form.email" required />
+                        <input id="email" v-model="form.email" name="email" class="field" type="email" required />
                     </div>
 
                     <div>
                         <label for="password" class="field-label">Senha</label>
                         <input
                             id="password"
+                            v-model="form.password"
                             name="password"
                             class="field"
                             type="password"
                             autocomplete="new-password"
-                            v-model="form.password"
                             required
                         />
                     </div>
 
                     <div>
                         <label for="role_id" class="field-label">Papel</label>
-                        <select id="role_id" name="role_id" class="field" v-model="form.role_id" required>
+                        <select id="role_id" v-model="form.role_id" name="role_id" class="field" required>
                             <option v-for="role in roles" :key="role.id" :value="role.id">{{ role.label }}</option>
                         </select>
                     </div>
@@ -61,8 +61,13 @@ import PageHeader from '@/Components/PageHeader.vue';
 import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue';
 
 export default {
+    components: {
+        Card,
+        PageHeader,
+        BreezeAuthenticatedLayout,
+    },
     props: {
-        roles: Array,
+        roles: { type: Array, required: true },
     },
     data() {
         return {
@@ -76,18 +81,13 @@ export default {
             photo: '',
         };
     },
-    components: {
-        Card,
-        PageHeader,
-        BreezeAuthenticatedLayout,
-    },
     methods: {
         createUser: function () {
             if (!this.photo) {
                 return this.$inertia.post(route('users.store'), this.form);
             }
 
-            let formData = new FormData();
+            const formData = new FormData();
             formData.append('photo', this.photo);
             formData.append('name', this.form.name);
             formData.append('email', this.form.email);

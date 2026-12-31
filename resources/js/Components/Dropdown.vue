@@ -36,18 +36,21 @@ import { onMounted, onUnmounted, ref } from 'vue';
 export default {
     props: {
         align: {
+            type: String,
             default: 'right',
         },
         width: {
+            type: [String, Number],
             default: '48',
         },
         contentClasses: {
+            type: [Array, String],
             default: () => ['py-1', 'bg-white'],
         },
     },
 
     setup() {
-        let open = ref(false);
+        const open = ref(false);
 
         const closeOnEscape = e => {
             if (open.value && e.keyCode === 27) {

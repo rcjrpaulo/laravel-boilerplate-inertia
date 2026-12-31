@@ -24,8 +24,8 @@
             </inertia-link>
 
             <button
-                type="button"
                 id="open-photo-modal"
+                type="button"
                 class="flex cursor-pointer items-center gap-3 border-b border-white/10 px-5 py-4 text-left text-sm font-semibold text-white transition hover:bg-white/5"
                 title="Atualizar foto de perfil"
                 @click="photoModalOpen = true"
@@ -55,8 +55,8 @@
                 class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6"
             >
                 <button
-                    type="button"
                     id="toggle-menu"
+                    type="button"
                     class="btn-icon hover:bg-gray-100"
                     aria-label="Abrir ou fechar o menu"
                     aria-controls="menu"

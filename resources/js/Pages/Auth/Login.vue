@@ -10,9 +10,9 @@
             <breeze-label for="email" value="Email" />
             <breeze-input
                 id="email"
+                v-model="form.email"
                 type="email"
                 class="mt-1 block w-full"
-                v-model="form.email"
                 required
                 autofocus
                 autocomplete="username"
@@ -23,9 +23,9 @@
             <breeze-label for="password" value="Password" />
             <breeze-input
                 id="password"
+                v-model="form.password"
                 type="password"
                 class="mt-1 block w-full"
-                v-model="form.password"
                 required
                 autocomplete="current-password"
             />
@@ -33,7 +33,7 @@
 
         <div class="block mt-4">
             <label class="flex items-center">
-                <breeze-checkbox name="remember" v-model:checked="form.remember" />
+                <breeze-checkbox v-model:checked="form.remember" name="remember" />
                 <span class="ml-2 text-sm text-gray-600">Remember me</span>
             </label>
         </div>
@@ -63,8 +63,6 @@ import BreezeLabel from '@/Components/Label.vue';
 import BreezeValidationErrors from '@/Components/ValidationErrors.vue';
 
 export default {
-    layout: BreezeGuestLayout,
-
     components: {
         BreezeButton,
         BreezeInput,
@@ -72,10 +70,11 @@ export default {
         BreezeLabel,
         BreezeValidationErrors,
     },
+    layout: BreezeGuestLayout,
 
     props: {
         canResetPassword: Boolean,
-        status: String,
+        status: { type: String, default: null },
     },
 
     data() {

@@ -6,7 +6,10 @@
 
 <script>
 export default {
-    props: ['href', 'active'],
+    props: {
+        href: { type: String, default: undefined },
+        active: { type: Boolean, default: false },
+    },
 
     computed: {
         classes() {

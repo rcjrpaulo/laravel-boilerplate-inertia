@@ -6,9 +6,9 @@
             <breeze-label for="name" value="Name" />
             <breeze-input
                 id="name"
+                v-model="form.name"
                 type="text"
                 class="mt-1 block w-full"
-                v-model="form.name"
                 required
                 autofocus
                 autocomplete="name"
@@ -19,9 +19,9 @@
             <breeze-label for="email" value="Email" />
             <breeze-input
                 id="email"
+                v-model="form.email"
                 type="email"
                 class="mt-1 block w-full"
-                v-model="form.email"
                 required
                 autocomplete="username"
             />
@@ -31,9 +31,9 @@
             <breeze-label for="password" value="Password" />
             <breeze-input
                 id="password"
+                v-model="form.password"
                 type="password"
                 class="mt-1 block w-full"
-                v-model="form.password"
                 required
                 autocomplete="new-password"
             />
@@ -43,9 +43,9 @@
             <breeze-label for="password_confirmation" value="Confirm Password" />
             <breeze-input
                 id="password_confirmation"
+                v-model="form.password_confirmation"
                 type="password"
                 class="mt-1 block w-full"
-                v-model="form.password_confirmation"
                 required
                 autocomplete="new-password"
             />
@@ -71,14 +71,13 @@ import BreezeLabel from '@/Components/Label.vue';
 import BreezeValidationErrors from '@/Components/ValidationErrors.vue';
 
 export default {
-    layout: BreezeGuestLayout,
-
     components: {
         BreezeButton,
         BreezeInput,
         BreezeLabel,
         BreezeValidationErrors,
     },
+    layout: BreezeGuestLayout,
 
     data() {
         return {

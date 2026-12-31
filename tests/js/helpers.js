@@ -7,7 +7,11 @@ import { defineComponent, h, reactive } from 'vue';
  */
 export const InertiaLink = defineComponent({
     name: 'InertiaLink',
-    props: { href: String, method: String, as: String },
+    props: {
+        href: { type: String, default: undefined },
+        method: { type: String, default: undefined },
+        as: { type: String, default: undefined },
+    },
     setup(props, { slots }) {
         return () => h('a', { href: props.href, 'data-method': props.method, 'data-as': props.as }, slots.default?.());
     },

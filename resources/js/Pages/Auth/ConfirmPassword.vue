@@ -10,9 +10,9 @@
             <breeze-label for="password" value="Password" />
             <breeze-input
                 id="password"
+                v-model="form.password"
                 type="password"
                 class="mt-1 block w-full"
-                v-model="form.password"
                 required
                 autocomplete="current-password"
                 autofocus
@@ -35,14 +35,13 @@ import BreezeLabel from '@/Components/Label.vue';
 import BreezeValidationErrors from '@/Components/ValidationErrors.vue';
 
 export default {
-    layout: BreezeGuestLayout,
-
     components: {
         BreezeButton,
         BreezeInput,
         BreezeLabel,
         BreezeValidationErrors,
     },
+    layout: BreezeGuestLayout,
 
     data() {
         return {

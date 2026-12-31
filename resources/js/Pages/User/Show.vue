@@ -49,8 +49,13 @@ import PageHeader from '@/Components/PageHeader.vue';
 import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue';
 
 export default {
+    components: {
+        Card,
+        PageHeader,
+        BreezeAuthenticatedLayout,
+    },
     props: {
-        user: Object,
+        user: { type: Object, required: true },
     },
     data() {
         return {
@@ -61,11 +66,6 @@ export default {
                 password: '',
             },
         };
-    },
-    components: {
-        Card,
-        PageHeader,
-        BreezeAuthenticatedLayout,
     },
 };
 </script>

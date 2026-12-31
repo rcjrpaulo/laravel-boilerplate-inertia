@@ -8,7 +8,7 @@
             <form class="flex flex-wrap items-end gap-3 p-6" @submit.prevent="filterSearch">
                 <div class="min-w-60 flex-1">
                     <label for="filter_name" class="field-label">Label</label>
-                    <input id="filter_name" name="filter_name" type="text" class="field" v-model="filters.label" />
+                    <input id="filter_name" v-model="filters.label" name="filter_name" type="text" class="field" />
                 </div>
                 <button type="submit" class="btn btn-secondary">
                     <icon-search class="size-4" aria-hidden="true" />
@@ -86,17 +86,6 @@ import Pagination from '@/Shared/Pagination.vue';
 import BreezeAuthenticatedLayout from '@/Layouts/Authenticated.vue';
 
 export default {
-    props: {
-        roles: Object,
-    },
-    data() {
-        return {
-            filters: {
-                name: '',
-                email: '',
-            },
-        };
-    },
     components: {
         Card,
         PageHeader,
@@ -108,20 +97,20 @@ export default {
         BreezeAuthenticatedLayout,
         Pagination,
     },
+    props: {
+        roles: { type: Object, required: true },
+    },
+    data() {
+        return {
+            filters: {
+                name: '',
+                email: '',
+            },
+        };
+    },
     methods: {
         deleteRole: function (roleId) {
             this.$inertia.delete(route('roles.destroy', roleId));
-
-            // this.$swal({
-            //   title: "Você está prestes a deletar um usuário, tem certeza disso?",
-            //   showDenyButton: true,
-            //   confirmButtonText: `Sim`,
-            //   denyButtonText: `Não`,
-            // }).then((result) => {
-            //   if (result.isConfirmed) {
-            //     this.$inertia.post(`/roles/destroy/${roleId}`);
-            //   }
-            // });
         },
         filterSearch: function () {
             this.$inertia.get(route('roles.index'), this.filters);

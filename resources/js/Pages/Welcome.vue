@@ -213,6 +213,17 @@
     </div>
 </template>
 
+<script>
+export default {
+    props: {
+        canLogin: Boolean,
+        canRegister: Boolean,
+        laravelVersion: { type: String, required: true },
+        phpVersion: { type: String, required: true },
+    },
+};
+</script>
+
 <style scoped>
 .bg-gray-100 {
     background-color: #f7fafc;
@@ -264,14 +275,3 @@
     }
 }
 </style>
-
-<script>
-export default {
-    props: {
-        canLogin: Boolean,
-        canRegister: Boolean,
-        laravelVersion: String,
-        phpVersion: String,
-    },
-};
-</script>

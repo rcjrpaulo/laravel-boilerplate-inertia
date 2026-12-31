@@ -1,15 +1,17 @@
 <template>
     <input
+        ref="input"
         class="border-gray-300 focus:border-indigo-300 focus:ring-3 focus:ring-indigo-200/50 rounded-md shadow-xs"
         :value="modelValue"
         @input="$emit('update:modelValue', $event.target.value)"
-        ref="input"
     />
 </template>
 
 <script>
 export default {
-    props: ['modelValue'],
+    props: {
+        modelValue: { type: [String, Number], default: null },
+    },
 
     emits: ['update:modelValue'],
 
