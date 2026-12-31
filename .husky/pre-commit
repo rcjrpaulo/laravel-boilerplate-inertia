@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# JavaScript e Vue: ESLint e Prettier só nos arquivos do commit (regras em "lint-staged", no package.json).
+npx lint-staged || exit 1
+
+# PHP: confere a formatação só dos arquivos do commit.
+git diff --cached --quiet --diff-filter=ACMR -- '*.php' && exit 0
+
+git diff --cached --name-only --diff-filter=ACMR -z -- '*.php' | xargs -0 .husky/com-php.sh vendor/bin/pint --test || {
+  echo "Formatação fora do padrão. Rode \".husky/com-php.sh composer format\", adicione os arquivos e faça o commit de novo." >&2
+  exit 1
+}

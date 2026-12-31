@@ -1,0 +1,12 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # No 9 em diante todo valor de $request vira "mixed". Sem mudar o que a tela aceita (?pagination=0 e
+    # ?items_per_page=50 chegam como texto), só dava para passar com conversões que não protegem nada.
+    level: 8
+    paths:
+        - app
+        - bootstrap/app.php
+        - database
+        - routes

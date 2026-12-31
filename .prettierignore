@@ -1,0 +1,14 @@
+# O PHP é formatado pelo Pint; o Blade e a documentação ficam como estão
+vendor
+node_modules
+public
+storage
+coverage
+lang
+docs
+*.md
+*.blade.php
+composer.json
+composer.lock
+package-lock.json
+docker-compose.yml

@@ -1,0 +1,16 @@
+# Imagem só para medir a cobertura dos testes (composer test:coverage).
+# Usa PHP 8.5 porque, em dezembro de 2026, o pcov ainda não tem versão estável para o PHP 8.6.
+FROM php:8.5-cli
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip \
+    && pecl install pcov \
+    && docker-php-ext-enable pcov \
+    && printf 'pcov.directory=/app\npcov.exclude="~/(vendor|node_modules|storage)/~"\n' > /usr/local/etc/php/conf.d/pcov-app.ini \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+CMD ["composer", "test:coverage"]
