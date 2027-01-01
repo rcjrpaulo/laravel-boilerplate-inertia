@@ -1,6 +1,6 @@
 # Image used only to measure test coverage (composer test:coverage).
 # It uses PHP 8.5 because, as of December 2026, pcov has no stable version for PHP 8.6 yet.
-FROM php:8.5-cli
+FROM php:8.6-cli
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip \
