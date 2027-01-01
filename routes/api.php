@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Route;
 /*
  * Authentication Routes
  *
- * Os nomes recebem o prefixo "api.auth." para não colidirem com as rotas web
- * de mesmo nome (login, register, logout), usadas por route() no PHP e no Ziggy.
+ * The names get the "api.auth." prefix so that they do not clash with the web routes
+ * of the same name (login, register, logout), used by route() in PHP and in Ziggy.
  * */
 Route::group(['prefix' => 'auth', 'as' => 'api.auth.'], function () {
     Route::post('/register', [AuthController::class, 'register'])

@@ -79,7 +79,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Endereço público da foto de perfil (null quando o usuário não tem foto).
+     * Public address of the profile photo (null when the user has no photo).
      */
     public function getPhotoUrlAttribute(): ?string
     {

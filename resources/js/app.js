@@ -1,7 +1,7 @@
 import { createInertiaApp, Link } from '@inertiajs/vue3';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
-// As páginas (resources/js/Pages/**/*.vue) são resolvidas pelo plugin @inertiajs/vite.
+// The pages (resources/js/Pages/**/*.vue) are resolved by the @inertiajs/vite plugin.
 createInertiaApp({
     pages: './Pages',
     progress: {
@@ -9,9 +9,9 @@ createInertiaApp({
     },
     withApp(app) {
         app
-            // route() nos templates e em this.route() (as rotas vêm da diretiva @routes)
+            // route() in the templates and in this.route() (the routes come from the @routes directive)
             .use(ZiggyVue)
-            // <inertia-link> disponível em todos os componentes
+            // <inertia-link> available in every component
             .component('InertiaLink', Link);
     },
 });

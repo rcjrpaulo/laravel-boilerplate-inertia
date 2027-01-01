@@ -3,9 +3,9 @@
 namespace App\Models\Concerns;
 
 /**
- * Data de criação no formato brasileiro, para as listas do painel.
+ * Creation date in the Brazilian format, for the lists of the panel.
  *
- * O model precisa ter "created_at_label" em $appends.
+ * The model needs "created_at_label" in $appends.
  */
 trait HasCreatedAtLabel
 {

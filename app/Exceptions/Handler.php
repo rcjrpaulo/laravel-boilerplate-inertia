@@ -18,15 +18,15 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 /**
- * Tratamento central de erros da aplicação.
+ * Central error handling of the application.
  *
- * É registrado em bootstrap/app.php (withExceptions) e concentra as regras
- * de como cada erro é devolvido para a API (JSON) e para a web (flash + voltar).
+ * It is registered in bootstrap/app.php (withExceptions) and gathers the rules
+ * of how each error is returned to the API (JSON) and to the web (flash + go back).
  */
 class Handler
 {
     /**
-     * Exceções "esperadas": não são enviadas ao Bootbox quando renderizadas.
+     * "Expected" exceptions: they are not sent to Bootbox when rendered.
      *
      * @var array<int, class-string<Throwable>>
      */
@@ -43,7 +43,7 @@ class Handler
     ];
 
     /**
-     * Registra os callbacks de report/render no handler do framework.
+     * Registers the report/render callbacks in the framework handler.
      */
     public function __invoke(Exceptions $exceptions): void
     {
@@ -59,8 +59,8 @@ class Handler
     }
 
     /**
-     * Converte a exceção em resposta. Retornar null deixa o framework tratar
-     * (validação e autenticação na web).
+     * Turns the exception into a response. Returning null lets the framework handle it
+     * (validation and authentication on the web).
      */
     public function render(Throwable $e, Request $request): ?Response
     {
@@ -96,7 +96,7 @@ class Handler
             return response()->json(['error' => 'Not found'], 404);
         }
 
-        // Erro de HTTP do framework (método não permitido, limite de requisições...): mantém o status e os cabeçalhos
+        // HTTP error from the framework (method not allowed, rate limit...): keeps the status and the headers
         if ($e instanceof HttpExceptionInterface) {
             $statusCode = $e->getStatusCode();
 
@@ -115,7 +115,7 @@ class Handler
             return response()->json(['error' => $e->getMessage()], 500);
         }
 
-        // O código da exceção só vira status HTTP quando é um código de erro válido (400 a 500)
+        // The exception code only becomes the HTTP status when it is a valid error code (400 to 500)
         $code = $e->getCode();
         $statusCode = is_int($code) && $code >= 400 && $code <= 500 ? $code : 500;
 

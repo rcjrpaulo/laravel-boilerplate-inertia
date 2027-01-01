@@ -7,13 +7,13 @@ use Tests\TestCase;
 
 class PasswordConfirmationTest extends TestCase
 {
-    public function test_confirmacao_de_senha_exige_login(): void
+    public function test_password_confirmation_requires_login(): void
     {
         $this->get('/confirm-password')->assertRedirect('/login');
         $this->post('/confirm-password', ['password' => 'admin'])->assertRedirect('/login');
     }
 
-    public function test_tela_de_confirmar_senha_e_renderizada(): void
+    public function test_confirm_password_screen_is_rendered(): void
     {
         $this->actingAs($this->admin())
             ->get('/confirm-password')
@@ -21,7 +21,7 @@ class PasswordConfirmationTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('Auth/ConfirmPassword'));
     }
 
-    public function test_senha_correta_confirma_e_guarda_o_horario_na_sessao(): void
+    public function test_the_right_password_confirms_and_stores_the_time_in_the_session(): void
     {
         $this->actingAs($this->admin())
             ->post('/confirm-password', ['password' => 'admin'])
@@ -30,7 +30,7 @@ class PasswordConfirmationTest extends TestCase
             ->assertSessionHas('auth.password_confirmed_at');
     }
 
-    public function test_senha_errada_nao_confirma(): void
+    public function test_a_wrong_password_does_not_confirm(): void
     {
         $this->actingAs($this->admin())
             ->post('/confirm-password', ['password' => 'errada'])

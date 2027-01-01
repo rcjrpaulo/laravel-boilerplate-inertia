@@ -23,22 +23,22 @@ class UserControllerTest extends TestCase
      * CREATE
      * */
 
-    public function test_criar_usuario(): void
+    public function test_create_user(): void
     {
         $this->assertDatabaseCount('users', 2);
 
-        $dados = [
-            'name' => 'teste',
-            'email' => 'teste@teste.com',
+        $data = [
+            'name' => 'test',
+            'email' => 'test@test.com',
             'role_id' => Role::first()->id,
             'photo' => null,
-            'password' => 'teste',
+            'password' => 'test',
         ];
 
-        $this->post(route('users.store'), $dados)
+        $this->post(route('users.store'), $data)
             ->assertStatus(302);
 
-        $this->assertDatabaseHas('users', ['name' => 'teste']);
+        $this->assertDatabaseHas('users', ['name' => 'test']);
         $this->assertDatabaseCount('users', 3);
     }
 
@@ -46,7 +46,7 @@ class UserControllerTest extends TestCase
      * READ - List
      * */
 
-    public function test_listar_usuarios(): void
+    public function test_list_users(): void
     {
         $this->get(route('users.index'))
             ->assertStatus(200)
@@ -62,16 +62,16 @@ class UserControllerTest extends TestCase
      * READ - Show
      * */
 
-    public function test_mostrar_usuario(): void
+    public function test_show_user(): void
     {
-        $usuario = User::factory()->create();
+        $user = User::factory()->create();
 
-        $this->get(route('users.show', $usuario))
+        $this->get(route('users.show', $user))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('User/Show')
-                ->where('user.id', $usuario->id)
-                ->where('user.role.id', $usuario->role_id)
+                ->where('user.id', $user->id)
+                ->where('user.role.id', $user->role_id)
             );
     }
 
@@ -79,20 +79,20 @@ class UserControllerTest extends TestCase
      * UPDATE
      * */
 
-    public function test_atualizar_usuario(): void
+    public function test_update_user(): void
     {
-        $usuario = User::factory()->create(['name' => 'old name']);
+        $user = User::factory()->create(['name' => 'old name']);
 
         $this->assertDatabaseHas('users', ['name' => 'old name']);
 
-        $dados = [
+        $data = [
             'name' => 'new name',
             'email' => 'mail@mail.com',
             'role_id' => '1',
             'photo' => null,
         ];
 
-        $this->put(route('users.update', $usuario), $dados)
+        $this->put(route('users.update', $user), $data)
             ->assertStatus(302);
 
         $this->assertDatabaseHas('users', ['name' => 'new name']);
@@ -103,23 +103,23 @@ class UserControllerTest extends TestCase
      * DELETE
      * */
 
-    public function test_deletar_usuario(): void
+    public function test_delete_user(): void
     {
-        $usuario = User::factory()->create();
+        $user = User::factory()->create();
 
-        $this->assertDatabaseHas('users', ['name' => $usuario->name]);
+        $this->assertDatabaseHas('users', ['name' => $user->name]);
 
-        $this->delete(route('users.destroy', $usuario))
+        $this->delete(route('users.destroy', $user))
             ->assertStatus(302);
 
-        $this->assertDatabaseMissing('users', ['name' => $usuario->name]);
+        $this->assertDatabaseMissing('users', ['name' => $user->name]);
     }
 
     /*
-     * Regras de negócio e validações
+     * Business rules and validations
      * */
 
-    public function test_tela_de_criar_usuario_lista_os_papeis(): void
+    public function test_create_user_screen_lists_the_roles(): void
     {
         $this->get(route('users.create'))
             ->assertOk()
@@ -130,7 +130,7 @@ class UserControllerTest extends TestCase
             );
     }
 
-    public function test_tela_de_editar_usuario_traz_usuario_e_papeis(): void
+    public function test_edit_user_screen_brings_user_and_roles(): void
     {
         $this->get(route('users.edit', $this->client()))
             ->assertOk()
@@ -144,27 +144,27 @@ class UserControllerTest extends TestCase
             );
     }
 
-    public function test_criar_usuario_guarda_a_senha_criptografada_e_avisa_o_sucesso(): void
+    public function test_creating_a_user_stores_the_hashed_password_and_notifies_success(): void
     {
         $response = $this->post(route('users.store'), [
             'name' => 'Maria',
-            'email' => 'maria@teste.com',
+            'email' => 'maria@test.com',
             'role_id' => 2,
-            'password' => 'segredo',
+            'password' => 'secret',
         ]);
 
-        $user = User::where('email', 'maria@teste.com')->firstOrFail();
+        $user = User::where('email', 'maria@test.com')->firstOrFail();
 
         $response->assertRedirect(route('users.show', $user))
             ->assertSessionHas('success', 'Usuário criado com sucesso !');
 
         $this->assertSame(2, $user->role_id);
         $this->assertNull($user->photo);
-        $this->assertNotSame('segredo', $user->password);
-        $this->assertTrue(Hash::check('segredo', $user->password));
+        $this->assertNotSame('secret', $user->password);
+        $this->assertTrue(Hash::check('secret', $user->password));
     }
 
-    public function test_criar_usuario_exige_nome_email_papel_e_senha(): void
+    public function test_creating_a_user_requires_name_email_role_and_password(): void
     {
         $this->post(route('users.store'), [])
             ->assertSessionHasErrors(['name', 'email', 'role_id', 'password'])
@@ -173,32 +173,32 @@ class UserControllerTest extends TestCase
         $this->assertDatabaseCount('users', 2);
     }
 
-    public function test_criar_usuario_so_aceita_arquivo_como_foto(): void
+    public function test_creating_a_user_only_accepts_a_file_as_photo(): void
     {
         $this->post(route('users.store'), [
             'name' => 'Maria',
-            'email' => 'maria@teste.com',
+            'email' => 'maria@test.com',
             'role_id' => 2,
-            'password' => 'segredo',
+            'password' => 'secret',
             'photo' => 'isto-nao-e-um-arquivo',
         ])->assertSessionHasErrors(['photo']);
 
         $this->assertDatabaseCount('users', 2);
     }
 
-    public function test_criar_usuario_com_foto_salva_o_arquivo_na_pasta_do_usuario(): void
+    public function test_creating_a_user_with_a_photo_saves_the_file_in_the_user_folder(): void
     {
         Storage::fake('public');
 
         $this->post(route('users.store'), [
             'name' => 'Maria',
-            'email' => 'maria@teste.com',
+            'email' => 'maria@test.com',
             'role_id' => 2,
-            'password' => 'segredo',
-            'photo' => UploadedFile::fake()->create('foto.png', 10, 'image/png'),
+            'password' => 'secret',
+            'photo' => UploadedFile::fake()->create('photo.png', 10, 'image/png'),
         ])->assertSessionHas('success');
 
-        $user = User::where('email', 'maria@teste.com')->firstOrFail();
+        $user = User::where('email', 'maria@test.com')->firstOrFail();
 
         $this->assertStringStartsWith("files/user/{$user->id}/", $user->photo);
         Storage::disk('public')->assertExists($user->photo);
@@ -208,14 +208,14 @@ class UserControllerTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('user.photo_url', $user->photo_url));
     }
 
-    public function test_criar_usuario_com_email_repetido_volta_com_mensagem_de_erro(): void
+    public function test_creating_a_user_with_a_repeated_email_goes_back_with_an_error_message(): void
     {
         $this->from(route('users.create'))
             ->post(route('users.store'), [
                 'name' => 'Outro Admin',
                 'email' => 'admin@admin.com',
                 'role_id' => 1,
-                'password' => 'segredo',
+                'password' => 'secret',
             ])
             ->assertRedirect(route('users.create'))
             ->assertSessionHas('error', 'Oops ! Houve um problema ao tentar criar usuário');
@@ -223,18 +223,18 @@ class UserControllerTest extends TestCase
         $this->assertDatabaseCount('users', 2);
     }
 
-    public function test_atualizar_usuario_avisa_o_sucesso_e_volta_para_a_edicao(): void
+    public function test_updating_a_user_notifies_success_and_goes_back_to_the_edit_screen(): void
     {
         $user = $this->client();
 
-        $this->put(route('users.update', $user), ['name' => 'Cliente Novo', 'email' => 'novo@client.com', 'role_id' => 1])
+        $this->put(route('users.update', $user), ['name' => 'New Client', 'email' => 'new@client.com', 'role_id' => 1])
             ->assertRedirect(route('users.edit', $user))
             ->assertSessionHas('success', 'Usuário atualizado com sucesso !');
 
-        $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Cliente Novo', 'email' => 'novo@client.com', 'role_id' => 1]);
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'New Client', 'email' => 'new@client.com', 'role_id' => 1]);
     }
 
-    public function test_atualizar_sem_senha_mantem_a_senha_atual(): void
+    public function test_updating_without_a_password_keeps_the_current_password(): void
     {
         $user = $this->client();
 
@@ -245,16 +245,16 @@ class UserControllerTest extends TestCase
         $this->assertTrue(Hash::check('client', $user->fresh()->password));
     }
 
-    public function test_atualizar_com_senha_troca_a_senha(): void
+    public function test_updating_with_a_password_changes_the_password(): void
     {
         $user = $this->client();
 
-        $this->put(route('users.update', $user), ['name' => 'Cliente', 'email' => 'client@client.com', 'role_id' => 2, 'password' => 'nova-senha']);
+        $this->put(route('users.update', $user), ['name' => 'Cliente', 'email' => 'client@client.com', 'role_id' => 2, 'password' => 'new-password']);
 
-        $this->assertTrue(Hash::check('nova-senha', $user->fresh()->password));
+        $this->assertTrue(Hash::check('new-password', $user->fresh()->password));
     }
 
-    public function test_atualizar_com_foto_nova_troca_o_arquivo_e_apaga_o_antigo(): void
+    public function test_updating_with_a_new_photo_replaces_the_file_and_deletes_the_old_one(): void
     {
         Storage::fake('public');
         $user = $this->client();
@@ -271,33 +271,33 @@ class UserControllerTest extends TestCase
         $this->assertStringStartsWith("files/user/{$user->id}/", $second);
         Storage::disk('public')->assertMissing($first);
         Storage::disk('public')->assertExists($second);
-        // Enviar só a foto (modal "Atualizar Foto de Perfil") não mexe nos outros dados
+        // Sending only the photo (modal "Atualizar Foto de Perfil") does not touch the other data
         $this->assertSame('Usuário Cliente', $user->fresh()->name);
     }
 
-    public function test_atualizar_sem_enviar_foto_mantem_a_foto_atual(): void
+    public function test_updating_without_sending_a_photo_keeps_the_current_photo(): void
     {
         Storage::fake('public');
         $user = $this->client();
 
-        $this->put(route('users.update', $user), ['photo' => UploadedFile::fake()->create('foto.png', 10, 'image/png')]);
+        $this->put(route('users.update', $user), ['photo' => UploadedFile::fake()->create('photo.png', 10, 'image/png')]);
         $photo = $user->fresh()->photo;
 
-        // A tela de edição manda photo vazio quando nenhuma foto nova é escolhida
-        $this->put(route('users.update', $user), ['name' => 'Outro Nome', 'email' => 'client@client.com', 'role_id' => 2, 'photo' => null])
+        // The edit screen sends an empty photo when no new photo is chosen
+        $this->put(route('users.update', $user), ['name' => 'Other Name', 'email' => 'client@client.com', 'role_id' => 2, 'photo' => null])
             ->assertSessionHas('success');
 
         $this->assertSame($photo, $user->fresh()->photo);
-        $this->assertSame('Outro Nome', $user->fresh()->name);
+        $this->assertSame('Other Name', $user->fresh()->name);
         Storage::disk('public')->assertExists($photo);
     }
 
-    public function test_deletar_usuario_apaga_a_foto_e_avisa_o_sucesso(): void
+    public function test_deleting_a_user_deletes_the_photo_and_notifies_success(): void
     {
         Storage::fake('public');
         $user = User::factory()->create();
 
-        $this->put(route('users.update', $user), ['photo' => UploadedFile::fake()->create('foto.png', 10, 'image/png')]);
+        $this->put(route('users.update', $user), ['photo' => UploadedFile::fake()->create('photo.png', 10, 'image/png')]);
         $photo = $user->fresh()->photo;
 
         $this->delete(route('users.destroy', $user))
@@ -308,21 +308,21 @@ class UserControllerTest extends TestCase
         Storage::disk('public')->assertMissing($photo);
     }
 
-    public function test_ninguem_deleta_o_proprio_usuario_nem_por_requisicao_direta(): void
+    public function test_nobody_deletes_their_own_user_even_through_a_direct_request(): void
     {
-        $eu = User::findOrFail(auth()->id());
+        $me = User::findOrFail(auth()->id());
 
         $this->from(route('users.index'))
-            ->delete(route('users.destroy', $eu))
+            ->delete(route('users.destroy', $me))
             ->assertRedirect(route('users.index'))
             ->assertSessionHas('error', 'Você não pode deletar o próprio usuário.')
             ->assertSessionMissing('success');
 
-        $this->assertDatabaseHas('users', ['id' => $eu->id]);
-        $this->assertAuthenticatedAs($eu);
+        $this->assertDatabaseHas('users', ['id' => $me->id]);
+        $this->assertAuthenticatedAs($me);
     }
 
-    public function test_lista_filtra_por_nome_e_mantem_o_filtro_na_paginacao(): void
+    public function test_list_filters_by_name_and_keeps_the_filter_in_the_pagination(): void
     {
         User::factory()->create(['name' => 'Fulano de Tal']);
 
@@ -342,7 +342,7 @@ class UserControllerTest extends TestCase
             );
     }
 
-    public function test_lista_tem_20_itens_por_pagina_por_padrao(): void
+    public function test_list_has_20_items_per_page_by_default(): void
     {
         User::factory()->count(21)->create();
 
@@ -355,7 +355,7 @@ class UserControllerTest extends TestCase
             );
     }
 
-    public function test_lista_sem_paginacao_devolve_todos_os_usuarios(): void
+    public function test_list_without_pagination_returns_every_user(): void
     {
         User::factory()->count(21)->create();
 
@@ -366,7 +366,7 @@ class UserControllerTest extends TestCase
             );
     }
 
-    public function test_usuario_que_nao_existe_volta_com_mensagem_de_erro(): void
+    public function test_a_user_that_does_not_exist_goes_back_with_an_error_message(): void
     {
         $this->from(route('users.index'))
             ->get('/users/999')
@@ -374,13 +374,13 @@ class UserControllerTest extends TestCase
             ->assertSessionHas('error', 'Houve um erro inesperado');
     }
 
-    public function test_atualizar_sem_senha_salva_os_outros_dados(): void
+    public function test_updating_without_a_password_saves_the_other_data(): void
     {
         $user = $this->client();
 
-        $this->put(route('users.update', $user), ['name' => 'Outro Nome', 'email' => 'client@client.com', 'role_id' => 2, 'password' => ''])
+        $this->put(route('users.update', $user), ['name' => 'Other Name', 'email' => 'client@client.com', 'role_id' => 2, 'password' => ''])
             ->assertSessionHas('success');
 
-        $this->assertSame('Outro Nome', $user->fresh()->name);
+        $this->assertSame('Other Name', $user->fresh()->name);
     }
 }

@@ -10,38 +10,38 @@ use Tests\TestCase;
 
 class ModelsTest extends TestCase
 {
-    public function test_papel_padrao_e_o_cliente(): void
+    public function test_default_role_is_client(): void
     {
         $this->assertSame('client', Role::DEFAULT_NAME);
         $this->assertSame(Role::where('name', 'client')->value('id'), Role::defaultId());
     }
 
-    public function test_sem_o_papel_cliente_no_banco_o_papel_padrao_e_nulo(): void
+    public function test_without_the_client_role_in_the_database_the_default_role_is_null(): void
     {
         Role::where('name', 'client')->update(['name' => 'customer']);
 
         $this->assertNull(Role::defaultId());
     }
 
-    public function test_filtros_de_papel_por_nome_e_por_label(): void
+    public function test_filter_roles_by_name_and_by_label(): void
     {
         $this->assertSame(['admin'], Role::filterByName('adm')->pluck('name')->all());
         $this->assertSame(['client'], Role::filterByLabel('lient')->pluck('name')->all());
-        $this->assertSame([], Role::filterByName('nao-existe')->pluck('name')->all());
+        $this->assertSame([], Role::filterByName('does-not-exist')->pluck('name')->all());
 
-        // Filtro vazio não filtra nada
+        // An empty filter filters nothing
         $this->assertCount(2, Role::filterByName(null)->get());
         $this->assertCount(2, Role::filterByLabel('')->get());
     }
 
-    public function test_filtro_de_usuario_por_nome(): void
+    public function test_filter_users_by_name(): void
     {
         $this->assertSame(['client@client.com'], User::filterByName('Cliente')->pluck('email')->all());
         $this->assertCount(2, User::filterByName('Usuário')->get());
         $this->assertCount(2, User::filterByName(null)->get());
     }
 
-    public function test_relacionamentos_entre_usuario_papel_e_permissao(): void
+    public function test_relations_between_user_role_and_permission(): void
     {
         $admin = $this->admin();
         $role = $admin->role;
@@ -55,7 +55,7 @@ class ModelsTest extends TestCase
         $this->assertSame(['admin'], $permission->roles->pluck('name')->all());
     }
 
-    public function test_usuario_nao_expoe_senha_nem_token_de_lembranca(): void
+    public function test_user_does_not_expose_the_password_or_the_remember_token(): void
     {
         $data = $this->admin()->toArray();
 
@@ -65,14 +65,14 @@ class ModelsTest extends TestCase
         $this->assertArrayHasKey('photo_url', $data);
     }
 
-    public function test_endereco_da_foto_aponta_para_o_disco_publico(): void
+    public function test_photo_address_points_to_the_public_disk(): void
     {
         Storage::fake('public');
 
-        $user = new User(['photo' => 'files/user/7/foto.png']);
+        $user = new User(['photo' => 'files/user/7/photo.png']);
 
-        $this->assertSame(Storage::disk('public')->url('files/user/7/foto.png'), $user->photo_url);
-        $this->assertStringEndsWith('/storage/files/user/7/foto.png', (new User(['photo' => 'files/user/7/foto.png']))->photo_url);
+        $this->assertSame(Storage::disk('public')->url('files/user/7/photo.png'), $user->photo_url);
+        $this->assertStringEndsWith('/storage/files/user/7/photo.png', (new User(['photo' => 'files/user/7/photo.png']))->photo_url);
         $this->assertNull((new User)->photo_url);
         $this->assertNull((new User(['photo' => '']))->photo_url);
     }

@@ -4,7 +4,7 @@ import Welcome from '@/Pages/Welcome.vue';
 import { mountWith } from './helpers';
 
 describe('Dashboard', () => {
-    it('mostra o painel dentro do layout logado, com o caminho da página', () => {
+    it('shows the panel inside the logged-in layout, with the page path', () => {
         const { wrapper } = mountWith(Dashboard, { current: 'dashboard' });
 
         expect(wrapper.find('h1').text()).toBe('Dashboard');
@@ -15,11 +15,11 @@ describe('Dashboard', () => {
     });
 });
 
-describe('Página inicial', () => {
+describe('Home page', () => {
     const props = { canLogin: true, canRegister: true, laravelVersion: '13.49.0', phpVersion: '8.6.1' };
     const topLinks = wrapper => wrapper.findAll('.fixed a').map(a => [a.text(), a.attributes('href')]);
 
-    it('visitante vê os links de entrar e cadastrar', () => {
+    it('a guest sees the log in and register links', () => {
         const { wrapper } = mountWith(Welcome, { props, page: { auth: { user: null } } });
 
         expect(topLinks(wrapper)).toEqual([
@@ -28,7 +28,7 @@ describe('Página inicial', () => {
         ]);
     });
 
-    it('esconde o cadastro quando ele não está disponível', () => {
+    it('hides registration when it is not available', () => {
         const { wrapper } = mountWith(Welcome, {
             props: { ...props, canRegister: false },
             page: { auth: { user: null } },
@@ -37,19 +37,19 @@ describe('Página inicial', () => {
         expect(topLinks(wrapper)).toEqual([['Log in', '/login']]);
     });
 
-    it('usuário logado vê o link para o dashboard', () => {
+    it('a logged-in user sees the link to the dashboard', () => {
         const { wrapper } = mountWith(Welcome, { props });
 
         expect(topLinks(wrapper)).toEqual([['Dashboard', '/dashboard']]);
     });
 
-    it('sem login disponível não mostra a barra de links', () => {
+    it('does not show the link bar when login is not available', () => {
         const { wrapper } = mountWith(Welcome, { props: { ...props, canLogin: false } });
 
         expect(wrapper.find('.fixed').exists()).toBe(false);
     });
 
-    it('mostra as versões do Laravel e do PHP', () => {
+    it('shows the Laravel and PHP versions', () => {
         const { wrapper } = mountWith(Welcome, { props });
 
         expect(wrapper.text()).toContain('Laravel v13.49.0 (PHP v8.6.1)');

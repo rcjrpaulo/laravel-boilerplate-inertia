@@ -9,7 +9,7 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * Coluna exigida pelo Laravel Sanctum a partir da versão 3.
+     * Column required by Laravel Sanctum since version 3.
      */
     public function up(): void
     {

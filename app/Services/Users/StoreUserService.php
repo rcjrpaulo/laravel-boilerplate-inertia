@@ -17,7 +17,7 @@ class StoreUserService
 
         $data['password'] = bcrypt($data['password']);
 
-        // O arquivo enviado é salvo logo abaixo; a coluna photo só recebe o caminho final
+        // The uploaded file is saved right below; the photo column only receives the final path
         unset($data['photo']);
 
         $user = User::create($data);

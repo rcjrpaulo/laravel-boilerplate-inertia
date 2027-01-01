@@ -22,7 +22,7 @@ class CreatedAtLabelTest extends TestCase
     }
 
     #[DataProvider('models')]
-    public function test_data_de_criacao_e_formatada_no_padrao_brasileiro(string $model): void
+    public function test_creation_date_is_formatted_in_the_brazilian_format(string $model): void
     {
         $instance = new $model;
         $instance->created_at = Carbon::create(2026, 12, 24, 18, 5, 9);
@@ -32,7 +32,7 @@ class CreatedAtLabelTest extends TestCase
     }
 
     #[DataProvider('models')]
-    public function test_sem_data_de_criacao_o_rotulo_fica_vazio(string $model): void
+    public function test_without_a_creation_date_the_label_is_empty(string $model): void
     {
         $this->assertSame('', (new $model)->created_at_label);
     }

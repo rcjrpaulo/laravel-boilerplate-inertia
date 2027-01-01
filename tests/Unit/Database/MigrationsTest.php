@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class MigrationsTest extends TestCase
 {
-    public function test_desfazer_as_migrations_remove_todas_as_tabelas_criadas(): void
+    public function test_rolling_back_the_migrations_removes_every_created_table(): void
     {
         config(['database.connections.rollback' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true]]);
 

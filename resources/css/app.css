@@ -1,6 +1,6 @@
 /*
- * Todo o visual vem do Tailwind CSS 4 (sem Bootstrap nem outro tema).
- * source(none) + @source: só os arquivos do projeto são lidos para gerar classes.
+ * The whole look comes from Tailwind CSS 4 (no Bootstrap or any other theme).
+ * source(none) + @source: only the project files are read to generate classes.
  */
 @import 'tailwindcss' source(none);
 
@@ -15,7 +15,7 @@
         'Noto Color Emoji';
 }
 
-/* Peças repetidas nas telas do painel. O que aparece uma vez só fica nas classes do próprio template. */
+/* Pieces repeated on the panel screens. What appears only once stays in the classes of its own template. */
 @layer components {
     .btn {
         @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600;

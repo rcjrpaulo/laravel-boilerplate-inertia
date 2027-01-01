@@ -18,7 +18,7 @@ import Card from '@/Components/Card.vue';
 import { mountWith } from './helpers';
 
 describe('ApplicationLogo', () => {
-    it('desenha o logo em svg', () => {
+    it('draws the logo as svg', () => {
         const wrapper = mount(ApplicationLogo);
 
         expect(wrapper.element.tagName).toBe('svg');
@@ -27,20 +27,20 @@ describe('ApplicationLogo', () => {
 });
 
 describe('Button', () => {
-    it('é um botão de envio por padrão e mostra o conteúdo', () => {
+    it('is a submit button by default and shows the content', () => {
         const wrapper = mount(Button, { slots: { default: 'Salvar' } });
 
         expect(wrapper.attributes('type')).toBe('submit');
         expect(wrapper.text()).toBe('Salvar');
     });
 
-    it('aceita outro tipo', () => {
+    it('accepts another type', () => {
         expect(mount(Button, { props: { type: 'button' } }).attributes('type')).toBe('button');
     });
 });
 
 describe('Checkbox', () => {
-    it('começa desmarcado e avisa quando é marcado', async () => {
+    it('starts unchecked and notifies when it is checked', async () => {
         const wrapper = mount(Checkbox);
 
         expect(wrapper.element.checked).toBe(false);
@@ -50,11 +50,11 @@ describe('Checkbox', () => {
         expect(wrapper.emitted('update:checked')).toEqual([[true]]);
     });
 
-    it('mostra marcado quando recebe checked', () => {
+    it('shows as checked when it receives checked', () => {
         expect(mount(Checkbox, { props: { checked: true } }).element.checked).toBe(true);
     });
 
-    it('com uma lista, marca conforme o valor e devolve a lista atualizada', async () => {
+    it('with a list, checks according to the value and returns the updated list', async () => {
         const wrapper = mount(Checkbox, { props: { checked: ['a'], value: 'b' } });
 
         expect(wrapper.element.checked).toBe(false);
@@ -66,46 +66,46 @@ describe('Checkbox', () => {
 });
 
 describe('Dropdown', () => {
-    const slots = { trigger: '<button id="abrir">Abrir</button>', content: '<span id="item">Item</span>' };
+    const slots = { trigger: '<button id="open">Abrir</button>', content: '<span id="item">Item</span>' };
     const panel = wrapper => wrapper.find('.absolute.z-50');
     const overlay = wrapper => wrapper.find('.fixed.inset-0');
     const esc = keyCode => document.dispatchEvent(new KeyboardEvent('keydown', { keyCode }));
 
-    it('começa fechado e abre/fecha ao clicar no gatilho', async () => {
+    it('starts closed and opens/closes when the trigger is clicked', async () => {
         const wrapper = mount(Dropdown, { slots });
 
         expect(panel(wrapper).element.style.display).toBe('none');
         expect(overlay(wrapper).element.style.display).toBe('none');
         expect(wrapper.find('#item').exists()).toBe(true);
 
-        await wrapper.find('#abrir').trigger('click');
+        await wrapper.find('#open').trigger('click');
         expect(wrapper.vm.open).toBe(true);
         expect(panel(wrapper).element.style.display).toBe('');
         expect(overlay(wrapper).element.style.display).toBe('');
 
-        await wrapper.find('#abrir').trigger('click');
+        await wrapper.find('#open').trigger('click');
         expect(wrapper.vm.open).toBe(false);
     });
 
-    it('fecha ao clicar fora (na camada de fundo) ou em um item', async () => {
+    it('closes when clicking outside (on the overlay) or on an item', async () => {
         const wrapper = mount(Dropdown, { slots });
 
-        await wrapper.find('#abrir').trigger('click');
+        await wrapper.find('#open').trigger('click');
         await overlay(wrapper).trigger('click');
         expect(wrapper.vm.open).toBe(false);
 
-        await wrapper.find('#abrir').trigger('click');
+        await wrapper.find('#open').trigger('click');
         await wrapper.find('#item').trigger('click');
         expect(wrapper.vm.open).toBe(false);
     });
 
-    it('fecha com a tecla Esc, e só com ela', async () => {
+    it('closes with the Esc key, and only with it', async () => {
         const wrapper = mount(Dropdown, { slots });
 
         esc(27);
         expect(wrapper.vm.open).toBe(false);
 
-        await wrapper.find('#abrir').trigger('click');
+        await wrapper.find('#open').trigger('click');
         esc(13);
         expect(wrapper.vm.open).toBe(true);
 
@@ -114,7 +114,7 @@ describe('Dropdown', () => {
         expect(wrapper.vm.open).toBe(false);
     });
 
-    it('para de ouvir o teclado quando sai da tela', () => {
+    it('stops listening to the keyboard when it leaves the screen', () => {
         const remove = vi.spyOn(document, 'removeEventListener');
         const wrapper = mount(Dropdown, { slots });
 
@@ -123,14 +123,14 @@ describe('Dropdown', () => {
         expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function));
     });
 
-    it('alinha à direita por padrão, com largura 48 e fundo branco', () => {
+    it('aligns to the right by default, with width 48 and a white background', () => {
         const wrapper = mount(Dropdown, { slots });
 
         expect(panel(wrapper).classes()).toEqual(expect.arrayContaining(['w-48', 'origin-top-right', 'right-0']));
         expect(wrapper.find('.ring-1').classes()).toEqual(expect.arrayContaining(['py-1', 'bg-white']));
     });
 
-    it('aceita alinhamento à esquerda, outro alinhamento e outras classes', () => {
+    it('accepts left alignment, another alignment and other classes', () => {
         const left = mount(Dropdown, { slots, props: { align: 'left', contentClasses: ['bg-black'] } });
         expect(panel(left).classes()).toEqual(expect.arrayContaining(['origin-top-left', 'left-0']));
         expect(left.find('.ring-1').classes()).toContain('bg-black');
@@ -142,7 +142,7 @@ describe('Dropdown', () => {
 });
 
 describe('DropdownLink', () => {
-    it('é um link do Inertia que repassa destino, método e conteúdo', () => {
+    it('is an Inertia link that passes on destination, method and content', () => {
         const { wrapper } = mountWith(DropdownLink, {
             slots: { default: 'Sair' },
             props: { href: '/logout', method: 'post' },
@@ -157,7 +157,7 @@ describe('DropdownLink', () => {
 });
 
 describe('Input', () => {
-    it('mostra o valor e avisa cada alteração', async () => {
+    it('shows the value and notifies each change', async () => {
         const wrapper = mount(Input, { props: { modelValue: 'abc' } });
 
         expect(wrapper.element.value).toBe('abc');
@@ -167,7 +167,7 @@ describe('Input', () => {
         expect(wrapper.emitted('update:modelValue')).toEqual([['abcd']]);
     });
 
-    it('focus() coloca o cursor no campo', () => {
+    it('focus() puts the cursor in the field', () => {
         const wrapper = mount(Input, { attachTo: document.body });
 
         wrapper.vm.focus();
@@ -178,7 +178,7 @@ describe('Input', () => {
 });
 
 describe('InputError', () => {
-    it('mostra a mensagem quando existe e esconde quando não existe', async () => {
+    it('shows the message when there is one and hides when there is none', async () => {
         const wrapper = mount(InputError, { props: { message: 'Campo obrigatório' } });
 
         expect(wrapper.text()).toBe('Campo obrigatório');
@@ -191,17 +191,17 @@ describe('InputError', () => {
 });
 
 describe('Label', () => {
-    it('usa o texto de value quando informado', () => {
+    it('uses the value text when given', () => {
         expect(mount(Label, { props: { value: 'Email' }, slots: { default: 'Outro' } }).text()).toBe('Email');
     });
 
-    it('sem value mostra o conteúdo', () => {
+    it('shows the content without a value', () => {
         expect(mount(Label, { slots: { default: 'Senha' } }).text()).toBe('Senha');
     });
 });
 
-describe('NavLink e ResponsiveNavLink', () => {
-    it('NavLink destaca o link da tela atual', () => {
+describe('NavLink and ResponsiveNavLink', () => {
+    it('NavLink highlights the link of the current screen', () => {
         const active = mountWith(NavLink, {
             props: { href: '/dashboard', active: true },
             slots: { default: 'Dashboard' },
@@ -215,7 +215,7 @@ describe('NavLink e ResponsiveNavLink', () => {
         expect(inactive.classes()).not.toContain('border-indigo-400');
     });
 
-    it('ResponsiveNavLink destaca o link da tela atual', () => {
+    it('ResponsiveNavLink highlights the link of the current screen', () => {
         const active = mountWith(ResponsiveNavLink, {
             props: { active: true },
             slots: { default: 'Usuários' },
@@ -230,14 +230,14 @@ describe('NavLink e ResponsiveNavLink', () => {
 });
 
 describe('ValidationErrors', () => {
-    it('não mostra nada sem erros', () => {
+    it('shows nothing without errors', () => {
         const { wrapper } = mountWith(ValidationErrors);
 
         expect(wrapper.find('ul').exists()).toBe(false);
         expect(wrapper.text()).toBe('');
     });
 
-    it('lista cada erro de validação vindo do servidor', () => {
+    it('lists each validation error coming from the server', () => {
         const { wrapper } = mountWith(ValidationErrors, {
             page: { errors: { email: 'O campo email é obrigatório.', password: 'O campo senha é obrigatório.' } },
         });
@@ -258,7 +258,7 @@ describe('Pagination', () => {
         { url: '/users?page=2', label: 'Next', active: false },
     ];
 
-    it('mostra links clicáveis para as páginas e texto simples para o que não tem destino', () => {
+    it('shows clickable links for the pages and plain text for what has no destination', () => {
         const { wrapper } = mountWith(Pagination, { props: { links } });
 
         const anchors = wrapper.findAll('a');
@@ -269,7 +269,7 @@ describe('Pagination', () => {
         expect(disabled.text()).toBe('« Anterior');
     });
 
-    it('destaca só a página atual', () => {
+    it('highlights only the current page', () => {
         const { wrapper } = mountWith(Pagination, { props: { links } });
         const [first, second] = wrapper.findAll('a');
 
@@ -279,7 +279,7 @@ describe('Pagination', () => {
         expect(second.attributes()).not.toHaveProperty('aria-current');
     });
 
-    it('interpreta as setas que o Laravel manda como HTML também nos links', () => {
+    it('decodes the arrows that Laravel sends as HTML in the links too', () => {
         const { wrapper } = mountWith(Pagination, {
             props: {
                 links: [
@@ -295,7 +295,7 @@ describe('Pagination', () => {
 });
 
 describe('Alert', () => {
-    it('usa uma cor e um ícone para cada tipo de mensagem', () => {
+    it('uses one color and one icon for each type of message', () => {
         for (const [type, color] of [
             ['success', 'text-green-800'],
             ['warning', 'text-amber-800'],
@@ -310,7 +310,7 @@ describe('Alert', () => {
         }
     });
 
-    it('só aceita os tipos conhecidos', () => {
+    it('only accepts the known types', () => {
         const { validator } = Alert.props.type;
 
         expect(validator('success')).toBe(true);
@@ -319,7 +319,7 @@ describe('Alert', () => {
 });
 
 describe('Card', () => {
-    it('mostra o título, as ações e o conteúdo', () => {
+    it('shows the title, the actions and the content', () => {
         const { wrapper } = mountWith(Card, {
             props: { title: 'Usuários' },
             slots: { actions: '<b>Adicionar</b>', default: '<p>Lista</p>' },

@@ -9,8 +9,8 @@ use Throwable;
 class StoreExceptionsService
 {
     /**
-     * Envia os dados do erro para a API do Bootbox (monitoramento).
-     * Sem BOOTBOX_URL_API/BOOTBOX_TOKEN_API no .env nada é enviado.
+     * Sends the error data to the Bootbox API (monitoring).
+     * Without BOOTBOX_URL_API/BOOTBOX_TOKEN_API in .env nothing is sent.
      *
      * @param  array<string, mixed>  $data
      */
@@ -28,7 +28,7 @@ class StoreExceptionsService
                 ->asJson()
                 ->post($url.'/exceptions', $data);
         } catch (Throwable) {
-            // Bootbox fora do ar não pode impedir a resposta de erro da aplicação
+            // Bootbox being down must not prevent the error response of the application
             return null;
         }
     }

@@ -3,26 +3,26 @@ import Authenticated from '@/Layouts/Authenticated.vue';
 import Guest from '@/Layouts/Guest.vue';
 import { adminUser, mountWith } from './helpers';
 
-describe('Layout Guest', () => {
-    it('mostra o logo com link para a página inicial e o conteúdo da tela', () => {
-        const { wrapper } = mountWith(Guest, { slots: { default: '<p id="conteudo">Formulário</p>' } });
+describe('Guest layout', () => {
+    it('shows the logo with a link to the home page and the screen content', () => {
+        const { wrapper } = mountWith(Guest, { slots: { default: '<p id="content">Formulário</p>' } });
 
         expect(wrapper.find('a').attributes('href')).toBe('/');
         expect(wrapper.find('a svg').exists()).toBe(true);
-        expect(wrapper.find('#conteudo').text()).toBe('Formulário');
+        expect(wrapper.find('#content').text()).toBe('Formulário');
     });
 });
 
-describe('Layout Authenticated', () => {
-    const slots = { default: '<p id="conteudo">Conteúdo</p>' };
+describe('Authenticated layout', () => {
+    const slots = { default: '<p id="content">Conteúdo</p>' };
     const alerts = (wrapper, type) => wrapper.findAll(`[role=alert][data-type=${type}]`).map(alert => alert.text());
     const openModal = wrapper => wrapper.find('#open-photo-modal').trigger('click');
 
-    it('mostra o menu, o nome do usuário e o conteúdo da tela', () => {
+    it('shows the menu, the user name and the screen content', () => {
         const { wrapper } = mountWith(Authenticated, { slots });
 
         expect(wrapper.find('#open-photo-modal').text()).toBe('Usuário Administrador');
-        expect(wrapper.find('main #conteudo').text()).toBe('Conteúdo');
+        expect(wrapper.find('main #content').text()).toBe('Conteúdo');
         expect(wrapper.findAll('#menu nav a').map(a => [a.text(), a.attributes('href')])).toEqual([
             ['Dashboard', '/dashboard'],
             ['Usuários', '/users.index'],
@@ -30,14 +30,14 @@ describe('Layout Authenticated', () => {
         ]);
     });
 
-    it('destaca no menu só a área em que o usuário está', () => {
+    it('highlights in the menu only the area where the user is', () => {
         const { wrapper } = mountWith(Authenticated, { slots, current: 'users.*' });
         const highlighted = wrapper.findAll('#menu nav a').filter(a => a.classes('bg-indigo-600'));
 
         expect(highlighted.map(a => a.text())).toEqual(['Usuários']);
     });
 
-    it('o botão Sair faz logout por POST', () => {
+    it('the "Sair" button logs out through POST', () => {
         const { wrapper } = mountWith(Authenticated, { slots });
         const logout = wrapper.findAll('a').find(a => a.text() === 'Sair');
 
@@ -46,7 +46,7 @@ describe('Layout Authenticated', () => {
         expect(logout.attributes('data-as')).toBe('button');
     });
 
-    it('usa a imagem padrão quando o usuário não tem foto', async () => {
+    it('uses the default image when the user has no photo', async () => {
         const { wrapper } = mountWith(Authenticated, { slots });
         await openModal(wrapper);
 
@@ -54,16 +54,16 @@ describe('Layout Authenticated', () => {
         expect(wrapper.find('#photo-modal img').attributes('src')).toBe('/images/profile.png');
     });
 
-    it('usa a foto do usuário (endereço público) quando ela existe', async () => {
-        const user = { ...adminUser, photo: 'files/user/1/foto.png', photo_url: '/storage/files/user/1/foto.png' };
+    it('uses the user photo (public address) when there is one', async () => {
+        const user = { ...adminUser, photo: 'files/user/1/photo.png', photo_url: '/storage/files/user/1/photo.png' };
         const { wrapper } = mountWith(Authenticated, { slots, page: { auth: { user } } });
         await openModal(wrapper);
 
-        expect(wrapper.find('#open-photo-modal img').attributes('src')).toBe('/storage/files/user/1/foto.png');
-        expect(wrapper.find('#photo-modal img').attributes('src')).toBe('/storage/files/user/1/foto.png');
+        expect(wrapper.find('#open-photo-modal img').attributes('src')).toBe('/storage/files/user/1/photo.png');
+        expect(wrapper.find('#photo-modal img').attributes('src')).toBe('/storage/files/user/1/photo.png');
     });
 
-    it('o nome do usuário abre o modal de foto, que envia o arquivo por PUT para o próprio usuário', async () => {
+    it('the user name opens the photo modal, which sends the file through PUT to their own user', async () => {
         const { wrapper } = mountWith(Authenticated, { slots });
 
         expect(wrapper.find('#photo-modal').exists()).toBe(false);
@@ -73,14 +73,14 @@ describe('Layout Authenticated', () => {
         expect(form.attributes('action')).toBe('/users.update/1');
         expect(form.attributes('method')).toBe('POST');
         expect(form.attributes('enctype')).toBe('multipart/form-data');
-        expect(form.find('input[name=_token]').element.value).toBe('token-csrf');
+        expect(form.find('input[name=_token]').element.value).toBe('csrf-token');
         expect(form.find('input[name=_method]').element.value).toBe('PUT');
         expect(form.find('input[name=photo]').attributes('type')).toBe('file');
         expect(form.find('input[name=photo]').attributes()).toHaveProperty('required');
         expect(form.find('button[type=submit]').text()).toBe('Atualizar foto');
     });
 
-    it('o modal de foto fecha no X, no botão Fechar e ao clicar fora, mas não ao clicar dentro', async () => {
+    it('the photo modal closes on the X, on the "Fechar" button and when clicking outside, but not when clicking inside', async () => {
         const { wrapper } = mountWith(Authenticated, { slots });
         const modal = () => wrapper.find('#photo-modal');
 
@@ -103,7 +103,7 @@ describe('Layout Authenticated', () => {
         expect(modal().exists()).toBe(false);
     });
 
-    it('a tecla Esc fecha o modal, e as outras teclas não', async () => {
+    it('the Esc key closes the modal, and the other keys do not', async () => {
         const { wrapper } = mountWith(Authenticated, { slots });
         const press = async key => {
             document.dispatchEvent(new KeyboardEvent('keydown', { key }));
@@ -118,7 +118,7 @@ describe('Layout Authenticated', () => {
         expect(wrapper.find('#photo-modal').exists()).toBe(false);
     });
 
-    it('para de ouvir o teclado quando sai da tela', () => {
+    it('stops listening to the keyboard when it leaves the screen', () => {
         const remove = vi.spyOn(document, 'removeEventListener');
         const { wrapper } = mountWith(Authenticated, { slots });
         const { closeOnEscape } = wrapper.vm;
@@ -128,7 +128,7 @@ describe('Layout Authenticated', () => {
         expect(remove).toHaveBeenCalledWith('keydown', closeOnEscape);
     });
 
-    describe('botão do menu', () => {
+    describe('menu button', () => {
         const originalWidth = window.innerWidth;
         const toggle = wrapper => wrapper.find('#toggle-menu').trigger('click');
 
@@ -139,7 +139,7 @@ describe('Layout Authenticated', () => {
             window.innerWidth = originalWidth;
         });
 
-        it('no computador recolhe o menu, e a escolha vale para a próxima página', async () => {
+        it('on a computer it collapses the menu, and the choice lasts for the next page', async () => {
             const first = mountWith(Authenticated, { slots }).wrapper;
             expect(first.find('#menu').classes()).toContain('lg:visible');
 
@@ -153,7 +153,7 @@ describe('Layout Authenticated', () => {
             expect(next.find('#menu').classes()).toContain('lg:visible');
         });
 
-        it('no celular abre o menu por cima da tela e fecha ao tocar fora', async () => {
+        it('on a phone it opens the menu over the screen and closes when tapping outside', async () => {
             window.innerWidth = 390;
             const { wrapper } = mountWith(Authenticated, { slots });
 
@@ -168,23 +168,23 @@ describe('Layout Authenticated', () => {
         });
     });
 
-    it('só mostra o cabeçalho quando a tela define um', () => {
+    it('only shows the header when the screen defines one', () => {
         const without = mountWith(Authenticated, { slots }).wrapper;
         const withHeader = mountWith(Authenticated, {
-            slots: { ...slots, header: '<h1 id="titulo">Usuários</h1>' },
+            slots: { ...slots, header: '<h1 id="title">Usuários</h1>' },
         }).wrapper;
 
         expect(without.find('main h1').exists()).toBe(false);
-        expect(withHeader.find('main #titulo').text()).toBe('Usuários');
+        expect(withHeader.find('main #title').text()).toBe('Usuários');
     });
 
-    it('não mostra alertas quando não há mensagens', () => {
+    it('shows no alerts when there are no messages', () => {
         const { wrapper } = mountWith(Authenticated, { slots });
 
         expect(wrapper.findAll('[role=alert]')).toHaveLength(0);
     });
 
-    it('mostra as mensagens de sucesso, aviso e erro vindas do servidor', () => {
+    it('shows the success, warning and error messages coming from the server', () => {
         const { wrapper } = mountWith(Authenticated, {
             slots,
             page: {
@@ -201,7 +201,7 @@ describe('Layout Authenticated', () => {
         expect(alerts(wrapper, 'error')).toEqual(['Houve um erro inesperado']);
     });
 
-    it('mostra cada erro de validação em um alerta vermelho', () => {
+    it('shows each validation error in a red alert', () => {
         const { wrapper } = mountWith(Authenticated, {
             slots,
             page: { errors: { name: 'O campo nome é obrigatório.', email: 'O campo email é obrigatório.' } },
@@ -211,7 +211,7 @@ describe('Layout Authenticated', () => {
         expect(wrapper.find('[role=alert]').classes()).toContain('text-red-800');
     });
 
-    it('funciona mesmo se o servidor não mandar a lista de erros', () => {
+    it('works even if the server does not send the error list', () => {
         const { wrapper } = mountWith(Authenticated, { slots, page: { errors: null } });
 
         expect(wrapper.findAll('[role=alert]')).toHaveLength(0);

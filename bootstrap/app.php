@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
         ]);
 
-        // Grupo "api": Sanctum (SPA stateful) + limite de 600 requisições por minuto.
+        // "api" group: Sanctum (stateful SPA) + limit of 600 requests per minute.
         $middleware->statefulApi();
         $middleware->throttleApi('600,1');
     })

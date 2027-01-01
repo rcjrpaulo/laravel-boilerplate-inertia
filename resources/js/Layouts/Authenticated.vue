@@ -90,7 +90,7 @@
             </footer>
         </div>
 
-        <!-- Atualizar a foto de perfil (formulário comum, fora do Inertia) -->
+        <!-- Update the profile photo (plain form, outside Inertia) -->
         <div
             v-if="photoModalOpen"
             id="photo-modal"
@@ -151,10 +151,10 @@ import { Heart, LayoutDashboard, LogOut, Menu, ShieldCheck, Users, X } from '@lu
 import Alert from '@/Components/Alert.vue';
 import BreezeApplicationLogo from '@/Components/ApplicationLogo.vue';
 
-// Largura em que o menu passa a ficar fixo ao lado do conteúdo (breakpoint lg do Tailwind).
+// Width from which the menu stays fixed beside the content (lg breakpoint of Tailwind).
 const DESKTOP_WIDTH = 1024;
 
-// Fora do componente: o layout é remontado a cada página e a escolha precisa continuar valendo.
+// Outside the component: the layout is mounted again on each page and the choice has to last.
 const collapsed = ref(false);
 
 export default {

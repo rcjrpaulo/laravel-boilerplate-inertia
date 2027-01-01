@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 import { defineComponent, h, reactive } from 'vue';
 
 /**
- * Substituto do <inertia-link>: um <a> comum que guarda método e tipo para as verificações.
+ * Stand-in for <inertia-link>: a plain <a> that keeps method and type for the assertions.
  */
 export const InertiaLink = defineComponent({
     name: 'InertiaLink',
@@ -18,7 +18,7 @@ export const InertiaLink = defineComponent({
 });
 
 /**
- * Substituto do route() do Ziggy: devolve "/nome.da.rota" (ou "/nome.da.rota/parametro").
+ * Stand-in for the route() of Ziggy: returns "/route.name" (or "/route.name/parameter").
  */
 export function makeRoute(current = 'dashboard') {
     return vi.fn((name, params) => {
@@ -31,7 +31,7 @@ export function makeRoute(current = 'dashboard') {
 }
 
 /**
- * Substituto do $inertia: registra as visitas e cria formulários como o $inertia.form.
+ * Stand-in for $inertia: records the visits and creates forms like $inertia.form.
  */
 export function makeInertia() {
     const forms = [];
@@ -65,12 +65,12 @@ export function mountWith(component, { props = {}, page = {}, slots = {}, attach
             auth: { user: adminUser },
             errors: {},
             flash: { success: null, warning: null, error: null },
-            csrf_token: 'token-csrf',
+            csrf_token: 'csrf-token',
             ...page,
         },
     });
 
-    // Nos métodos as páginas chamam route() global (definido pela diretiva @routes)
+    // In the methods the pages call the global route() (defined by the @routes directive)
     vi.stubGlobal('route', route);
 
     const wrapper = mount(component, {
@@ -86,12 +86,12 @@ export function mountWith(component, { props = {}, page = {}, slots = {}, attach
     return { wrapper, inertia, route, $page };
 }
 
-export function fakeFile(name = 'foto.png') {
-    return new File(['conteudo'], name, { type: 'image/png' });
+export function fakeFile(name = 'photo.png') {
+    return new File(['content'], name, { type: 'image/png' });
 }
 
 /**
- * Simula a escolha de um arquivo em um <input type="file">.
+ * Simulates choosing a file in an <input type="file">.
  */
 export async function chooseFile(input, file) {
     Object.defineProperty(input.element, 'files', { value: [file], configurable: true });

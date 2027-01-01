@@ -21,7 +21,7 @@ class VerifyEmailController extends Controller
         }
 
         if ($user->markEmailAsVerified()) {
-            // User não implementa MustVerifyEmail de propósito: implementar faria o cadastro enviar o e-mail sozinho.
+            // User does not implement MustVerifyEmail on purpose: with it, registration would send the email by itself.
             event(new Verified($user)); // @phpstan-ignore argument.type
         }
 

@@ -27,20 +27,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Gera erro ao acessar relacionamento sem eager loading (fora de produção)
+        // Raises an error when a relation is accessed without eager loading (outside production)
         Model::preventLazyLoading(! $this->app->isProduction());
 
         Paginator::useTailwind();
 
-        // Tradução de data Carbon - Está obtendo direto de config/app.php
+        // Carbon date translation: the locale comes straight from config/app.php
         Carbon::setLocale($this->app->getLocale());
 
         $this->registerPermissionGates();
     }
 
     /**
-     * Cria um Gate para cada permissão da tabela permissions
-     * (usado por $this->authorize('nome_da_permissao') e @can).
+     * Creates a Gate for each permission in the permissions table
+     * (used by $this->authorize('permission_name') and @can).
      */
     public function registerPermissionGates(): void
     {
@@ -51,13 +51,13 @@ class AppServiceProvider extends ServiceProvider
 
             $permissions = Permission::pluck('name')->all();
         } catch (Throwable) {
-            // Banco ainda não configurado/acessível (ex.: composer install antes do .env)
+            // Database not configured/reachable yet (e.g. composer install before the .env)
             return;
         }
 
         foreach ($permissions as $permission) {
             Gate::define($permission, function (User $user) use ($permission) {
-                // Usuário sem papel (ex.: papel deletado) não tem nenhuma permissão
+                // A user without a role (e.g. deleted role) has no permission at all
                 $userPermissions = $user->role?->permissions->pluck('name')->toArray() ?? [];
 
                 return in_array($permission, $userPermissions);

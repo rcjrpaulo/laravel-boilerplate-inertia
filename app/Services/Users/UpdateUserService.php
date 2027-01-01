@@ -24,7 +24,7 @@ class UpdateUserService
                 Storage::delete($user->photo);
             }
         } else {
-            // Sem foto nova, mantém a foto atual
+            // Without a new photo, keeps the current one
             unset($data['photo']);
         }
 

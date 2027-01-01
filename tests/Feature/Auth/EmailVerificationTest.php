@@ -26,14 +26,14 @@ class EmailVerificationTest extends TestCase
         ]);
     }
 
-    public function test_rotas_de_verificacao_exigem_login(): void
+    public function test_verification_routes_require_login(): void
     {
         $this->get('/verify-email')->assertRedirect('/login');
         $this->post('/email/verification-notification')->assertRedirect('/login');
         $this->get($this->verificationUrl($this->unverifiedUser()))->assertRedirect('/login');
     }
 
-    public function test_usuario_nao_verificado_ve_a_tela_de_verificacao(): void
+    public function test_an_unverified_user_sees_the_verification_screen(): void
     {
         $this->actingAs($this->unverifiedUser())
             ->get('/verify-email')
@@ -44,12 +44,12 @@ class EmailVerificationTest extends TestCase
             );
     }
 
-    public function test_usuario_ja_verificado_vai_direto_para_o_dashboard(): void
+    public function test_an_already_verified_user_goes_straight_to_the_dashboard(): void
     {
         $this->actingAs($this->admin())->get('/verify-email')->assertRedirect('/dashboard');
     }
 
-    public function test_reenvia_o_email_de_verificacao(): void
+    public function test_resends_the_verification_email(): void
     {
         Notification::fake();
         $user = $this->unverifiedUser();
@@ -63,7 +63,7 @@ class EmailVerificationTest extends TestCase
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 
-    public function test_nao_reenvia_email_para_quem_ja_verificou(): void
+    public function test_does_not_resend_the_email_to_someone_already_verified(): void
     {
         Notification::fake();
 
@@ -74,7 +74,7 @@ class EmailVerificationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_link_assinado_verifica_o_email(): void
+    public function test_signed_link_verifies_the_email(): void
     {
         Event::fake([Verified::class]);
         $user = $this->unverifiedUser();
@@ -87,7 +87,7 @@ class EmailVerificationTest extends TestCase
         Event::assertDispatched(Verified::class);
     }
 
-    public function test_link_de_quem_ja_verificou_so_redireciona(): void
+    public function test_link_of_someone_already_verified_only_redirects(): void
     {
         Event::fake([Verified::class]);
         $admin = $this->admin();
@@ -99,7 +99,7 @@ class EmailVerificationTest extends TestCase
         Event::assertNotDispatched(Verified::class);
     }
 
-    public function test_link_com_hash_errado_ou_sem_assinatura_nao_verifica(): void
+    public function test_link_with_a_wrong_hash_or_without_a_signature_does_not_verify(): void
     {
         $user = $this->unverifiedUser();
 

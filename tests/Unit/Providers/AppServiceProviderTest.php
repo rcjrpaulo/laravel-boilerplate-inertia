@@ -19,7 +19,7 @@ class AppServiceProviderTest extends TestCase
         return $this->app->getProvider(AppServiceProvider::class);
     }
 
-    public function test_cria_um_gate_para_cada_permissao_do_banco(): void
+    public function test_creates_a_gate_for_each_permission_in_the_database(): void
     {
         foreach (Permission::pluck('name') as $permission) {
             $this->assertTrue(Gate::has($permission), $permission);
@@ -28,7 +28,7 @@ class AppServiceProviderTest extends TestCase
         $this->assertFalse(Gate::has('permissao_que_nao_existe'));
     }
 
-    public function test_permissao_nova_vira_gate_quando_os_gates_sao_registrados(): void
+    public function test_a_new_permission_becomes_a_gate_when_the_gates_are_registered(): void
     {
         $permission = Permission::factory()->create(['name' => 'export_users']);
         $this->assertFalse(Gate::has('export_users'));
@@ -44,7 +44,7 @@ class AppServiceProviderTest extends TestCase
         $this->assertFalse(Gate::forUser($this->client())->allows('export_users'));
     }
 
-    public function test_sem_a_tabela_de_permissoes_o_boot_nao_cria_gates_nem_quebra(): void
+    public function test_without_the_permissions_table_the_boot_creates_no_gates_and_does_not_break(): void
     {
         Permission::factory()->create(['name' => 'export_users']);
         Schema::shouldReceive('hasTable')->once()->with('permissions')->andReturn(false);
@@ -54,17 +54,17 @@ class AppServiceProviderTest extends TestCase
         $this->assertFalse(Gate::has('export_users'));
     }
 
-    public function test_banco_fora_do_ar_nao_impede_o_boot(): void
+    public function test_a_database_that_is_down_does_not_prevent_the_boot(): void
     {
         Permission::factory()->create(['name' => 'export_users']);
-        Schema::shouldReceive('hasTable')->once()->andThrow(new RuntimeException('sem conexão'));
+        Schema::shouldReceive('hasTable')->once()->andThrow(new RuntimeException('no connection'));
 
         $this->provider()->registerPermissionGates();
 
         $this->assertFalse(Gate::has('export_users'));
     }
 
-    public function test_boot_configura_lazy_loading_paginacao_e_idioma_das_datas(): void
+    public function test_boot_sets_lazy_loading_pagination_and_date_language(): void
     {
         $this->assertTrue(Model::preventsLazyLoading());
         $this->assertSame('pagination::tailwind', Paginator::$defaultView);

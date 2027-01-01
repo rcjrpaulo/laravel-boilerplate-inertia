@@ -40,7 +40,7 @@ class HandleInertiaRequests extends Middleware
                 'warning' => $request->session()->get('warning'),
                 'error' => $request->session()->get('error'),
             ],
-            // Usado pelo formulário (não Inertia) de troca de foto de perfil do layout.
+            // Used by the (non-Inertia) form of the layout that changes the profile photo.
             'csrf_token' => fn () => csrf_token(),
         ];
     }

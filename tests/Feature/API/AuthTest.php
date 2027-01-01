@@ -16,35 +16,35 @@ class AuthTest extends TestCase
             ->assertOk()
             ->json('token');
 
-        // Cada chamada real da API é uma requisição nova, sem sessão: sem isso o usuário
-        // continuaria "logado" na memória do teste e o token não seria conferido de verdade.
+        // Each real API call is a new request, without a session: without this the user
+        // would stay "logged in" in the memory of the test and the token would not really be checked.
         $this->flushSession();
         Auth::forgetGuards();
 
         return $token;
     }
 
-    public function test_login_devolve_token(): void
+    public function test_login_returns_a_token(): void
     {
         $this->assertNotEmpty($this->token());
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
-    public function test_login_com_credenciais_erradas_devolve_422(): void
+    public function test_login_with_wrong_credentials_returns_422(): void
     {
         $this->postJson('/api/auth/login', ['email' => 'admin@admin.com', 'password' => 'errada'])
             ->assertStatus(422)
             ->assertExactJson(['error' => ['error' => ['The credentials sent are incorrect.']]]);
     }
 
-    public function test_usuario_logado_exige_token(): void
+    public function test_logged_in_user_requires_a_token(): void
     {
         $this->getJson('/api/auth/user')
             ->assertStatus(401)
             ->assertExactJson(['error' => 'Unauthenticated.']);
     }
 
-    public function test_usuario_logado_com_token(): void
+    public function test_logged_in_user_with_token(): void
     {
         $this->withToken($this->token())
             ->getJson('/api/auth/user')
@@ -53,7 +53,7 @@ class AuthTest extends TestCase
             ->assertJsonMissingPath('user.password');
     }
 
-    public function test_logout_apaga_somente_o_token_usado(): void
+    public function test_logout_deletes_only_the_token_in_use(): void
     {
         $first = $this->token();
         $this->token();
@@ -63,7 +63,7 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
-    public function test_logout_de_todos_os_dispositivos_apaga_todos_os_tokens(): void
+    public function test_logout_from_all_devices_deletes_every_token(): void
     {
         $first = $this->token();
         $this->token();
@@ -73,9 +73,9 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
-    public function test_rota_inexistente_da_api_devolve_404_em_json(): void
+    public function test_an_api_route_that_does_not_exist_returns_404_as_json(): void
     {
-        $this->getJson('/api/nao-existe')
+        $this->getJson('/api/does-not-exist')
             ->assertStatus(404)
             ->assertExactJson(['error' => 'Not found']);
     }

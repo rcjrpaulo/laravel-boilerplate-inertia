@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class ConsoleTest extends TestCase
 {
-    public function test_comando_inspire_mostra_uma_frase(): void
+    public function test_inspire_command_shows_a_quote(): void
     {
         $this->assertSame(0, Artisan::call('inspire'));
 

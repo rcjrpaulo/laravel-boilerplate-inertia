@@ -12,7 +12,7 @@ abstract class TestCase extends BaseTestCase
     use RefreshDatabase;
 
     /**
-     * Roda o DatabaseSeeder (papéis, permissões e usuários admin/client) após as migrations.
+     * Runs the DatabaseSeeder (roles, permissions and admin/client users) after the migrations.
      */
     protected bool $seed = true;
 
@@ -22,14 +22,14 @@ abstract class TestCase extends BaseTestCase
 
         $this->withoutVite();
 
-        // Os Gates de permissão são criados no boot da aplicação a partir da tabela
-        // "permissions". Nos testes o banco só existe depois das migrations/seeds,
-        // por isso registramos novamente aqui (mesma regra usada em produção).
+        // The permission Gates are created in the application boot from the
+        // "permissions" table. In the tests the database only exists after the migrations/seeds,
+        // so they are registered again here (same rule used in production).
         $this->app->getProvider(AppServiceProvider::class)->registerPermissionGates();
     }
 
     /**
-     * Usuário com o papel "admin" (possui todas as permissões).
+     * User with the "admin" role (has every permission).
      */
     protected function admin(): User
     {
@@ -37,7 +37,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Usuário com o papel "client" (não possui nenhuma permissão).
+     * User with the "client" role (has no permission).
      */
     protected function client(): User
     {

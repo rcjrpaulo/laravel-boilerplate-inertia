@@ -24,7 +24,7 @@ class StoreExceptionsServiceTest extends TestCase
     }
 
     #[DataProvider('incompleteConfig')]
-    public function test_sem_url_ou_token_nao_envia_nada(?string $url, ?string $token): void
+    public function test_without_url_or_token_nothing_is_sent(?string $url, ?string $token): void
     {
         config(['services.bootbox.url' => $url, 'services.bootbox.token' => $token]);
         Http::fake();
@@ -34,12 +34,12 @@ class StoreExceptionsServiceTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_envia_os_dados_em_json_com_o_token_no_cabecalho(): void
+    public function test_sends_the_data_as_json_with_the_token_in_the_header(): void
     {
-        config(['services.bootbox.url' => 'http://bootbox.test/api', 'services.bootbox.token' => 'meu-token']);
+        config(['services.bootbox.url' => 'http://bootbox.test/api', 'services.bootbox.token' => 'my-token']);
         Http::fake(['*' => Http::response(['id' => 10], 201)]);
 
-        $response = (new StoreExceptionsService)->run(['error_message' => 'falhou', 'sistema' => 'frances_checkout']);
+        $response = (new StoreExceptionsService)->run(['error_message' => 'failed', 'sistema' => 'frances_checkout']);
 
         $this->assertSame(201, $response->status());
         $this->assertSame(10, $response->json('id'));
@@ -47,15 +47,15 @@ class StoreExceptionsServiceTest extends TestCase
         Http::assertSent(fn (Request $request) => $request->url() === 'http://bootbox.test/api/exceptions'
             && $request->method() === 'POST'
             && $request->isJson()
-            && $request->hasHeader('accessToken', 'meu-token')
-            && $request->data() === ['error_message' => 'falhou', 'sistema' => 'frances_checkout']);
+            && $request->hasHeader('accessToken', 'my-token')
+            && $request->data() === ['error_message' => 'failed', 'sistema' => 'frances_checkout']);
     }
 
-    public function test_falha_de_conexao_devolve_nulo_em_vez_de_estourar(): void
+    public function test_a_connection_failure_returns_null_instead_of_throwing(): void
     {
-        config(['services.bootbox.url' => 'http://bootbox.test/api', 'services.bootbox.token' => 'meu-token']);
+        config(['services.bootbox.url' => 'http://bootbox.test/api', 'services.bootbox.token' => 'my-token']);
         Http::fake(fn () => throw new ConnectionException('fora do ar'));
 
-        $this->assertNull((new StoreExceptionsService)->run(['error_message' => 'falhou']));
+        $this->assertNull((new StoreExceptionsService)->run(['error_message' => 'failed']));
     }
 }

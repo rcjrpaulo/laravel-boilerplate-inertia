@@ -22,7 +22,7 @@ export default {
         links: { type: Array, required: true },
     },
     methods: {
-        // O Laravel manda as setas como entidades HTML (lang/pt_BR/pagination.php). Trocar só elas dispensa v-html.
+        // Laravel sends the arrows as HTML entities (lang/pt_BR/pagination.php). Replacing only them avoids v-html.
         text(label) {
             return label.replace('&laquo;', '«').replace('&raquo;', '»');
         },

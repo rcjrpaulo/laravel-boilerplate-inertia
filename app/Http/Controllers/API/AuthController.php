@@ -43,7 +43,7 @@ class AuthController extends Controller
 
     public function logout(#[CurrentUser] User $user): JsonResponse
     {
-        // desativa apenas do token passado
+        // revokes only the given token
         $user->currentAccessToken()->delete();
 
         return response()->json(null, 204);
@@ -51,7 +51,7 @@ class AuthController extends Controller
 
     public function logoutAllDevices(#[CurrentUser] User $user): JsonResponse
     {
-        // desativa todos os tokens do usuário (desloga de web, mobile, etc)
+        // revokes every token of the user (logs out from web, mobile, etc)
         $user->tokens()->delete();
 
         return response()->json(null, 204);

@@ -12,7 +12,7 @@ const submit = wrapper => wrapper.find('form').trigger('submit');
 const button = wrapper => wrapper.find('button[type=submit]');
 
 /**
- * Enquanto o envio está em andamento o botão fica apagado e desabilitado.
+ * While the submission is in progress the button is faded and disabled.
  */
 async function expectButtonFollowsProcessing(wrapper, form) {
     expect(button(wrapper).attributes('disabled')).toBeUndefined();
@@ -25,14 +25,14 @@ async function expectButtonFollowsProcessing(wrapper, form) {
     expect(button(wrapper).classes()).toContain('opacity-25');
 }
 
-describe('Tela de login', () => {
-    it('usa o layout de visitante', () => {
+describe('Login screen', () => {
+    it('uses the guest layout', () => {
         for (const page of [Login, Register, ForgotPassword, ResetPassword, ConfirmPassword, VerifyEmail]) {
             expect(page.layout).toBe(GuestLayout);
         }
     });
 
-    it('envia email, senha e "lembrar de mim" para a rota de login', async () => {
+    it('sends email, password and "remember me" to the login route', async () => {
         const { wrapper, inertia } = mountWith(Login, { props: { canResetPassword: true } });
         const form = inertia.forms[0];
 
@@ -50,7 +50,7 @@ describe('Tela de login', () => {
         expect(form.post.mock.calls[0][0]).toBe('/login');
     });
 
-    it('limpa só a senha quando o envio termina', async () => {
+    it('clears only the password when the submission ends', async () => {
         const { wrapper, inertia } = mountWith(Login);
 
         await submit(wrapper);
@@ -59,7 +59,7 @@ describe('Tela de login', () => {
         expect(inertia.forms[0].reset).toHaveBeenCalledWith('password');
     });
 
-    it('mostra o link de "esqueci a senha" só quando a recuperação está disponível', () => {
+    it('shows the "forgot password" link only when recovery is available', () => {
         const withLink = mountWith(Login, { props: { canResetPassword: true } }).wrapper;
         const withoutLink = mountWith(Login, { props: { canResetPassword: false } }).wrapper;
 
@@ -68,7 +68,7 @@ describe('Tela de login', () => {
         expect(withoutLink.find('a').exists()).toBe(false);
     });
 
-    it('mostra a mensagem de status (ex.: senha redefinida) e os erros de validação', () => {
+    it('shows the status message (e.g. password reset) and the validation errors', () => {
         const { wrapper } = mountWith(Login, {
             props: { status: 'Sua senha foi redefinida!' },
             page: { errors: { email: 'Essas credenciais não foram encontradas em nossos registros.' } },
@@ -79,35 +79,35 @@ describe('Tela de login', () => {
         expect(mountWith(Login).wrapper.find('.text-green-600').exists()).toBe(false);
     });
 
-    it('desabilita o botão durante o envio', async () => {
+    it('disables the button during the submission', async () => {
         const { wrapper, inertia } = mountWith(Login);
 
         await expectButtonFollowsProcessing(wrapper, inertia.forms[0]);
     });
 });
 
-describe('Tela de cadastro', () => {
-    it('envia nome, email, senha e confirmação para a rota de cadastro', async () => {
+describe('Registration screen', () => {
+    it('sends name, email, password and confirmation to the registration route', async () => {
         const { wrapper, inertia } = mountWith(Register);
         const form = inertia.forms[0];
 
-        await wrapper.find('#name').setValue('Nova Pessoa');
-        await wrapper.find('#email').setValue('nova@pessoa.com');
-        await wrapper.find('#password').setValue('senha-segura');
-        await wrapper.find('#password_confirmation').setValue('senha-segura');
+        await wrapper.find('#name').setValue('New Person');
+        await wrapper.find('#email').setValue('new@person.com');
+        await wrapper.find('#password').setValue('safe-password');
+        await wrapper.find('#password_confirmation').setValue('safe-password');
         await submit(wrapper);
 
         expect(form).toMatchObject({
-            name: 'Nova Pessoa',
-            email: 'nova@pessoa.com',
-            password: 'senha-segura',
-            password_confirmation: 'senha-segura',
+            name: 'New Person',
+            email: 'new@person.com',
+            password: 'safe-password',
+            password_confirmation: 'safe-password',
             terms: false,
         });
         expect(form.post.mock.calls[0][0]).toBe('/register');
     });
 
-    it('limpa senha e confirmação quando o envio termina', async () => {
+    it('clears password and confirmation when the submission ends', async () => {
         const { wrapper, inertia } = mountWith(Register);
 
         await submit(wrapper);
@@ -116,7 +116,7 @@ describe('Tela de cadastro', () => {
         expect(inertia.forms[0].reset).toHaveBeenCalledWith('password', 'password_confirmation');
     });
 
-    it('tem link para quem já é cadastrado e desabilita o botão durante o envio', async () => {
+    it('has a link for those already registered and disables the button during the submission', async () => {
         const { wrapper, inertia } = mountWith(Register);
 
         expect(wrapper.find('a').attributes('href')).toBe('/login');
@@ -125,8 +125,8 @@ describe('Tela de cadastro', () => {
     });
 });
 
-describe('Tela de esqueci a senha', () => {
-    it('envia o email para a rota que manda o link', async () => {
+describe('Forgot password screen', () => {
+    it('sends the email to the route that sends the link', async () => {
         const { wrapper, inertia } = mountWith(ForgotPassword);
 
         await wrapper.find('#email').setValue('client@client.com');
@@ -136,7 +136,7 @@ describe('Tela de esqueci a senha', () => {
         expect(inertia.forms[0].post).toHaveBeenCalledWith('/password.email');
     });
 
-    it('mostra a confirmação de envio só quando o servidor devolve o status', async () => {
+    it('shows the confirmation only when the server returns the status', async () => {
         const sent = mountWith(ForgotPassword, {
             props: { status: 'Enviamos seu link de redefinição de senha por e-mail!' },
         });
@@ -149,35 +149,35 @@ describe('Tela de esqueci a senha', () => {
     });
 });
 
-describe('Tela de nova senha', () => {
-    it('já vem com o token e o email do link e envia a nova senha', async () => {
+describe('New password screen', () => {
+    it('comes with the token and the email of the link and sends the new password', async () => {
         const { wrapper, inertia } = mountWith(ResetPassword, {
-            props: { email: 'client@client.com', token: 'meu-token' },
+            props: { email: 'client@client.com', token: 'my-token' },
         });
         const form = inertia.forms[0];
 
         expect(wrapper.find('#email').element.value).toBe('client@client.com');
 
-        await wrapper.find('#password').setValue('nova-senha-123');
-        await wrapper.find('#password_confirmation').setValue('nova-senha-123');
+        await wrapper.find('#password').setValue('new-password-123');
+        await wrapper.find('#password_confirmation').setValue('new-password-123');
         await submit(wrapper);
 
         expect(form).toMatchObject({
-            token: 'meu-token',
+            token: 'my-token',
             email: 'client@client.com',
-            password: 'nova-senha-123',
-            password_confirmation: 'nova-senha-123',
+            password: 'new-password-123',
+            password_confirmation: 'new-password-123',
         });
         expect(form.post.mock.calls[0][0]).toBe('/password.update');
     });
 
-    it('limpa senha e confirmação quando o envio termina e desabilita o botão durante o envio', async () => {
+    it('clears password and confirmation when the submission ends and disables the button during it', async () => {
         const { wrapper, inertia } = mountWith(ResetPassword, { props: { email: 'a@a.com', token: 't' } });
 
-        await wrapper.find('#email').setValue('corrigido@a.com');
+        await wrapper.find('#email').setValue('fixed@a.com');
         await submit(wrapper);
 
-        expect(inertia.forms[0].email).toBe('corrigido@a.com');
+        expect(inertia.forms[0].email).toBe('fixed@a.com');
         inertia.forms[0].post.mock.calls[0][1].onFinish();
 
         expect(inertia.forms[0].reset).toHaveBeenCalledWith('password', 'password_confirmation');
@@ -185,8 +185,8 @@ describe('Tela de nova senha', () => {
     });
 });
 
-describe('Tela de confirmar senha', () => {
-    it('envia a senha para confirmação e limpa o campo ao terminar', async () => {
+describe('Confirm password screen', () => {
+    it('sends the password for confirmation and clears the field when done', async () => {
         const { wrapper, inertia } = mountWith(ConfirmPassword);
         const form = inertia.forms[0];
 
@@ -203,8 +203,8 @@ describe('Tela de confirmar senha', () => {
     });
 });
 
-describe('Tela de verificar email', () => {
-    it('reenvia o email de verificação', async () => {
+describe('Verify email screen', () => {
+    it('resends the verification email', async () => {
         const { wrapper, inertia } = mountWith(VerifyEmail);
 
         await submit(wrapper);
@@ -213,15 +213,15 @@ describe('Tela de verificar email', () => {
         await expectButtonFollowsProcessing(wrapper, inertia.forms[0]);
     });
 
-    it('avisa que um novo link foi enviado só depois do reenvio', () => {
+    it('says that a new link was sent only after resending', () => {
         const sent = mountWith(VerifyEmail, { props: { status: 'verification-link-sent' } }).wrapper;
-        const other = mountWith(VerifyEmail, { props: { status: 'outro-status' } }).wrapper;
+        const other = mountWith(VerifyEmail, { props: { status: 'other-status' } }).wrapper;
 
         expect(sent.find('.text-green-600').text()).toContain('A new verification link has been sent');
         expect(other.find('.text-green-600').exists()).toBe(false);
     });
 
-    it('tem botão de sair que faz logout por POST', () => {
+    it('has a log out button that logs out through POST', () => {
         const { wrapper } = mountWith(VerifyEmail);
         const logout = wrapper.find('a');
 

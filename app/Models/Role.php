@@ -51,7 +51,7 @@ class Role extends Model
     }
 
     /**
-     * Id do papel padrão (null se ele ainda não existir no banco).
+     * Id of the default role (null if it is not in the database yet).
      */
     public static function defaultId(): ?int
     {

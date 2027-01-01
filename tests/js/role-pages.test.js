@@ -21,8 +21,8 @@ const groupPermissions = {
     Grupos: [{ id: 5, label: 'Criar Grupos' }],
 };
 
-describe('Lista de papéis', () => {
-    it('mostra id, nome, label e data de cada papel', () => {
+describe('Role list', () => {
+    it('shows id, name, label and date of each role', () => {
         const { wrapper } = mountWith(RoleIndex, { props: { roles } });
         const rows = wrapper.findAll('tbody tr').map(tr =>
             tr
@@ -37,7 +37,7 @@ describe('Lista de papéis', () => {
         ]);
     });
 
-    it('tem links para adicionar, ver e editar, e a paginação', () => {
+    it('has links to add, show and edit, and the pagination', () => {
         const { wrapper } = mountWith(RoleIndex, { props: { roles } });
         const hrefs = wrapper.findAll('a').map(a => a.attributes('href'));
 
@@ -53,7 +53,7 @@ describe('Lista de papéis', () => {
         );
     });
 
-    it('deleta o papel da linha clicada', async () => {
+    it('deletes the role of the clicked row', async () => {
         const { wrapper, inertia } = mountWith(RoleIndex, { props: { roles } });
 
         await wrapper.findAll('tbody tr')[1].find('button[title=Deletar]').trigger('click');
@@ -62,7 +62,7 @@ describe('Lista de papéis', () => {
         expect(inertia.delete).toHaveBeenCalledWith('/roles.destroy/2');
     });
 
-    it('filtra pelo label digitado', async () => {
+    it('filters by the typed label', async () => {
         const { wrapper, inertia } = mountWith(RoleIndex, { props: { roles } });
 
         await wrapper.find('#filter_name').setValue('Clien');
@@ -76,8 +76,8 @@ describe('Lista de papéis', () => {
     });
 });
 
-describe('Criar papel', () => {
-    it('envia nome e label', async () => {
+describe('Create role', () => {
+    it('sends name and label', async () => {
         const { wrapper, inertia } = mountWith(RoleCreate);
 
         await wrapper.find('#name').setValue('editor');
@@ -89,11 +89,11 @@ describe('Criar papel', () => {
     });
 });
 
-describe('Editar papel', () => {
+describe('Edit role', () => {
     const role = { id: 2, name: 'client', label: 'Cliente', array_permissions: [2] };
     const forms = wrapper => wrapper.findAll('form[role=form]');
 
-    it('começa com nome, label e permissões atuais do papel', async () => {
+    it('starts with the current name, label and permissions of the role', async () => {
         const { wrapper } = mountWith(RoleEdit, { props: { role, groupPermissions } });
         await wrapper.vm.$nextTick();
 
@@ -106,7 +106,7 @@ describe('Editar papel', () => {
         ]);
     });
 
-    it('mostra as permissões agrupadas com seus nomes', () => {
+    it('shows the grouped permissions with their names', () => {
         const { wrapper } = mountWith(RoleEdit, { props: { role, groupPermissions } });
 
         expect(wrapper.findAll('fieldset legend').map(p => p.text())).toEqual(['Usuários', 'Grupos']);
@@ -117,7 +117,7 @@ describe('Editar papel', () => {
         ]);
     });
 
-    it('atualiza nome e label por PUT', async () => {
+    it('updates name and label through PUT', async () => {
         const { wrapper, inertia } = mountWith(RoleEdit, { props: { role, groupPermissions } });
 
         await wrapper.find('#name').setValue('customer');
@@ -133,7 +133,7 @@ describe('Editar papel', () => {
         });
     });
 
-    it('envia as permissões marcadas para a rota de permissões', async () => {
+    it('sends the checked permissions to the permissions route', async () => {
         const { wrapper, inertia } = mountWith(RoleEdit, {
             props: { role: { ...role, array_permissions: [2] }, groupPermissions },
         });
@@ -148,8 +148,8 @@ describe('Editar papel', () => {
     });
 });
 
-describe('Ver papel', () => {
-    it('mostra nome e label em campos bloqueados', () => {
+describe('Show role', () => {
+    it('shows name and label in disabled fields', () => {
         const { wrapper } = mountWith(RoleShow, { props: { role: { id: 2, name: 'client', label: 'Cliente' } } });
         const inputs = wrapper.findAll('form[role=form] input');
 

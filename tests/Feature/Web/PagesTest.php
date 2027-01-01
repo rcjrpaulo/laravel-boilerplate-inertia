@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class PagesTest extends TestCase
 {
-    public function test_pagina_inicial_e_publica(): void
+    public function test_home_page_is_public(): void
     {
         $this->get('/')
             ->assertOk()
@@ -21,7 +21,7 @@ class PagesTest extends TestCase
             );
     }
 
-    public function test_dashboard_exige_login_e_compartilha_usuario_e_flash(): void
+    public function test_dashboard_requires_login_and_shares_user_and_flash(): void
     {
         $this->actingAs($this->admin())
             ->get('/dashboard')

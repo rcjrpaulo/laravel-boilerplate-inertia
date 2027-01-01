@@ -16,7 +16,7 @@ class RoleControllerTest extends TestCase
         $this->actingAs($this->admin());
     }
 
-    public function test_listar_papeis(): void
+    public function test_list_roles(): void
     {
         $this->get(route('roles.index'))
             ->assertOk()
@@ -28,14 +28,14 @@ class RoleControllerTest extends TestCase
             );
     }
 
-    public function test_tela_de_criar_papel(): void
+    public function test_create_role_screen(): void
     {
         $this->get(route('roles.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Role/Create'));
     }
 
-    public function test_criar_papel(): void
+    public function test_create_role(): void
     {
         $response = $this->post(route('roles.store'), ['name' => 'editor', 'label' => 'Editor']);
 
@@ -45,7 +45,7 @@ class RoleControllerTest extends TestCase
             ->assertSessionHas('success', 'Papel criado com sucesso !');
     }
 
-    public function test_mostrar_papel(): void
+    public function test_show_role(): void
     {
         $role = Role::where('name', 'client')->firstOrFail();
 
@@ -58,7 +58,7 @@ class RoleControllerTest extends TestCase
             );
     }
 
-    public function test_tela_de_editar_papel_lista_permissoes_agrupadas(): void
+    public function test_edit_role_screen_lists_grouped_permissions(): void
     {
         $role = Role::where('name', 'admin')->firstOrFail();
 
@@ -73,7 +73,7 @@ class RoleControllerTest extends TestCase
             );
     }
 
-    public function test_atualizar_papel(): void
+    public function test_update_role(): void
     {
         $role = Role::where('name', 'client')->firstOrFail();
 
@@ -84,7 +84,7 @@ class RoleControllerTest extends TestCase
         $this->assertDatabaseHas('roles', ['id' => $role->id, 'name' => 'customer', 'label' => 'Freguês']);
     }
 
-    public function test_atualizar_permissoes_do_papel(): void
+    public function test_update_role_permissions(): void
     {
         $role = Role::where('name', 'client')->firstOrFail();
         $permission = Permission::where('name', 'read_users')->firstOrFail();
@@ -97,7 +97,7 @@ class RoleControllerTest extends TestCase
         $this->assertSame([$permission->id], $role->permissions()->pluck('permissions.id')->all());
     }
 
-    public function test_deletar_papel(): void
+    public function test_delete_role(): void
     {
         $role = Role::factory()->create();
 
@@ -108,7 +108,7 @@ class RoleControllerTest extends TestCase
         $this->assertSoftDeleted('roles', ['id' => $role->id]);
     }
 
-    public function test_criar_papel_exige_nome_e_label_em_texto(): void
+    public function test_creating_a_role_requires_name_and_label_as_text(): void
     {
         $this->post(route('roles.store'), [])->assertSessionHasErrors(['name', 'label']);
         $this->post(route('roles.store'), ['name' => ['a'], 'label' => ['b']])->assertSessionHasErrors(['name', 'label']);
@@ -116,7 +116,7 @@ class RoleControllerTest extends TestCase
         $this->assertDatabaseCount('roles', 2);
     }
 
-    public function test_atualizar_papel_so_aceita_texto(): void
+    public function test_updating_a_role_only_accepts_text(): void
     {
         $role = Role::where('name', 'client')->firstOrFail();
 
@@ -126,7 +126,7 @@ class RoleControllerTest extends TestCase
         $this->assertDatabaseHas('roles', ['id' => $role->id, 'name' => 'client', 'label' => 'Cliente']);
     }
 
-    public function test_atualizar_so_o_label_mantem_o_nome(): void
+    public function test_updating_only_the_label_keeps_the_name(): void
     {
         $role = Role::where('name', 'client')->firstOrFail();
 
@@ -135,7 +135,7 @@ class RoleControllerTest extends TestCase
         $this->assertDatabaseHas('roles', ['id' => $role->id, 'name' => 'client', 'label' => 'Freguês']);
     }
 
-    public function test_atualizar_permissoes_sem_marcar_nada_remove_todas(): void
+    public function test_updating_permissions_with_nothing_checked_removes_all(): void
     {
         $role = Role::where('name', 'admin')->firstOrFail();
         $this->assertSame(8, $role->permissions()->count());
@@ -147,7 +147,7 @@ class RoleControllerTest extends TestCase
         $this->assertSame(0, $role->permissions()->count());
     }
 
-    public function test_permissoes_novas_passam_a_valer_para_os_usuarios_do_papel(): void
+    public function test_new_permissions_start_to_apply_to_the_users_of_the_role(): void
     {
         $role = Role::where('name', 'client')->firstOrFail();
 
@@ -161,7 +161,7 @@ class RoleControllerTest extends TestCase
         $this->from('/dashboard')->get(route('users.create'))->assertRedirect('/dashboard');
     }
 
-    public function test_deletar_papel_remove_as_permissoes_ligadas_a_ele(): void
+    public function test_deleting_a_role_removes_the_permissions_linked_to_it(): void
     {
         $role = Role::factory()->create();
         $role->permissions()->sync(Permission::pluck('id')->all());
@@ -173,7 +173,7 @@ class RoleControllerTest extends TestCase
         $this->assertDatabaseCount('permissions', 8);
     }
 
-    public function test_papel_deletado_some_da_lista_e_nao_abre_mais(): void
+    public function test_a_deleted_role_leaves_the_list_and_no_longer_opens(): void
     {
         $role = Role::factory()->create(['label' => 'Temporário']);
         $this->delete(route('roles.destroy', $role));
@@ -187,7 +187,7 @@ class RoleControllerTest extends TestCase
             ->assertSessionHas('error');
     }
 
-    public function test_lista_filtra_por_label(): void
+    public function test_list_filters_by_label(): void
     {
         $this->get(route('roles.index', ['label' => 'Clien']))
             ->assertInertia(fn (Assert $page) => $page
@@ -196,7 +196,7 @@ class RoleControllerTest extends TestCase
             );
     }
 
-    public function test_lista_pagina_e_pode_vir_sem_paginacao(): void
+    public function test_list_is_paginated_and_can_come_without_pagination(): void
     {
         Role::factory()->count(3)->create();
 
