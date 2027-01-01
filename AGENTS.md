@@ -1,107 +1,113 @@
 # AGENTS.md
 
-Guia para agentes de código neste repositório. `CLAUDE.md` é um link simbólico para este arquivo.
+Guide for coding agents in this repository. `CLAUDE.md` is a symbolic link to this file.
 
-## Contexto
+## Context
 
-Boilerplate de painel administrativo: login, **usuários**, **papéis** e **permissões**, mais uma API de autenticação com
-Sanctum. O Laravel responde as telas com Inertia, e o Vue 3 desenha. Serve de ponto de partida para outros projetos, então
-clareza vale mais que quantidade de recursos.
+Admin panel boilerplate: login, **users**, **roles** and **permissions**, plus an authentication API with Sanctum. Laravel
+answers the screens with Inertia, and Vue 3 draws them. It is a starting point for other projects, so clarity is worth more
+than the number of features.
 
-As regras de negócio estão no `README.md` (seção "Regras de negócio"), cada uma com o arquivo onde mora.
+The business rules are in `README.md` ("Business rules" section), each one with the file where it lives.
 
-| Arquivo | Quando ler |
+| File | When to read |
 | --- | --- |
-| `README.md` | Regras de negócio e como subir o projeto |
-| `docs/agents/architecture.md` | Antes de criar ou mover código em `app/`, `routes/` ou `resources/js` |
-| `docs/agents/testing.md` | Antes de escrever ou mudar teste |
-| `docs/agents/database.md` | Antes de mexer em migration, model, factory ou seeder |
-| `docs/agents/skills/*.md` | Ao planejar, implementar, revisar, testar ou simplificar a documentação |
+| `README.md` | Business rules and how to start the project |
+| `docs/agents/architecture.md` | Before creating or moving code in `app/`, `routes/` or `resources/js` |
+| `docs/agents/testing.md` | Before writing or changing a test |
+| `docs/agents/database.md` | Before touching a migration, model, factory or seeder |
+| `docs/agents/skills/*.md` | When planning, implementing, reviewing, testing or simplifying the documentation |
 
-## Restrições absolutas
+## Language
 
-1. **Quem decide acesso é o servidor.** Toda ação de usuários e papéis chama `$this->authorize('<ação>_<recurso>')`.
-   Esconder botão no Vue não protege nada.
-2. **Permissão é linha na tabela `permissions`.** O Gate nasce dela em `AppServiceProvider::registerPermissionGates`; não
-   escreva Gate à mão nem compare nome de papel no código.
-3. **Quem se cadastra recebe o papel `client`** (`Role::defaultId()`), na web e na API.
-4. **Escrita e listagem de usuários e papéis passam por `app/Services`**, uma classe por ação com `run()`. Não chame o
-   Eloquent para gravar dentro do controller, e não crie Repository.
-5. **Validação fica em Form Request** (`app/Http/Requests`), nunca no controller.
-6. **Todo erro passa por `app/Exceptions/Handler.php`.** Na web, volta para a tela anterior com aviso; na API, JSON
-   `{"error": ...}`. Não monte resposta de erro em controller.
-7. **Senha nunca sai na resposta**: continue com ela em `User::$hidden`.
-8. **Nada de `v-html`.** Texto vai com `{{ }}`.
-9. **Textos, URLs e formato do JSON não mudam de carona.** Os testes conferem o valor exato.
+Code, database, comments, tests, documentation and commits are in English. Text that the user reads on the screens and in the
+messages stays in Portuguese.
+
+## Absolute constraints
+
+1. **The server decides access.** Every action on users and roles calls `$this->authorize('<action>_<resource>')`. Hiding a
+   button in Vue protects nothing.
+2. **A permission is a row in the `permissions` table.** The Gate is born from it in
+   `AppServiceProvider::registerPermissionGates`; do not write a Gate by hand or compare role names in the code.
+3. **Whoever registers gets the `client` role** (`Role::defaultId()`), on the web and in the API.
+4. **Writing and listing users and roles go through `app/Services`**, one class per action with `run()`. Do not call Eloquent
+   to write inside the controller, and do not create a Repository.
+5. **Validation lives in a Form Request** (`app/Http/Requests`), never in the controller.
+6. **Every error goes through `app/Exceptions/Handler.php`.** On the web, it goes back to the previous screen with a notice; in
+   the API, JSON `{"error": ...}`. Do not build an error response in a controller.
+7. **The password never leaves in a response**: keep it in `User::$hidden`.
+8. **No `v-html`.** Text goes in `{{ }}`.
+9. **Texts, URLs and the JSON format do not change along with something else.** The tests check the exact value.
 
 ## Stack
 
-PHP 8.4 ou mais novo (cobertura e CI usam 8.5), Laravel 13, Sanctum 4, Inertia 3, Ziggy 2, PHPUnit 13, Pint 1, Larastan 3.
-Front-end: Vue 3.5 com Options API, Vite 8, Tailwind CSS 4, Lucide, Vitest 5, ESLint 10, Prettier 3. Node 22 ou mais novo.
-SQLite por padrão, MariaDB com o Sail.
+PHP 8.4 or newer (coverage and CI use 8.5), Laravel 13, Sanctum 4, Inertia 3, Ziggy 2, PHPUnit 13, Pint 1, Larastan 3.
+Front end: Vue 3.5 with the Options API, Vite 8, Tailwind CSS 4, Lucide, Vitest 5, ESLint 10, Prettier 3. Node 22 or newer.
+SQLite by default, MariaDB with Sail.
 
-## Estrutura
+## Structure
 
 ```
-app/Http/Controllers/Web/    usuários e papéis (Inertia)
-app/Http/Controllers/Auth/   login, cadastro e senha (Laravel Breeze)
-app/Http/Controllers/API/    autenticação por token
-app/Http/Requests/           validação, uma pasta por recurso
-app/Services/                uma classe por ação: Users/, Roles/, Exceptions/
-app/Exceptions/              Handler e as exceções que viram aviso para a pessoa
-app/Models/                  relacionamentos, scopes, accessors; Concerns/ tem o que se repete
-resources/js/Pages/          uma tela por arquivo, com o mesmo caminho usado em Inertia::render
-resources/js/Layouts/        Authenticated (painel) e Guest (login e cadastro)
-resources/js/Components/     peças reutilizáveis; Shared/ tem a paginação
-routes/                      web.php, auth.php e api.php
-tests/                       Feature e Unit em PHP; js/ com o Vitest
+app/Http/Controllers/Web/    users and roles (Inertia)
+app/Http/Controllers/Auth/   login, registration and password (Laravel Breeze)
+app/Http/Controllers/API/    token authentication
+app/Http/Requests/           validation, one folder per resource
+app/Services/                one class per action: Users/, Roles/, Exceptions/
+app/Exceptions/              Handler and the exceptions that become a notice to the person
+app/Models/                  relations, scopes, accessors; Concerns/ has what is repeated
+resources/js/Pages/          one screen per file, with the same path used in Inertia::render
+resources/js/Layouts/        Authenticated (panel) and Guest (login and registration)
+resources/js/Components/     reusable pieces; Shared/ has the pagination
+routes/                      web.php, auth.php and api.php
+tests/                       Feature and Unit in PHP; js/ with Vitest
 ```
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `composer lint` / `composer format` | Confere / corrige a formatação do PHP |
+| `composer lint` / `composer format` | Checks / fixes the PHP formatting |
 | `composer analyse` | Larastan |
-| `composer test` / `composer test:coverage` | Testes PHP / com mínimo de 99% |
-| `npm run lint` / `npm run lint:fix` | ESLint / com correção |
-| `npm run format:check` / `npm run format` | Confere / corrige a formatação do JavaScript |
-| `npm test` / `npm run coverage` | Testes Vue / com mínimo de 99% |
-| `npm run build` | Compila em `public/build` |
+| `composer test` / `composer test:coverage` | PHP tests / with a minimum of 99% |
+| `npm run lint` / `npm run lint:fix` | ESLint / with fixes |
+| `npm run format:check` / `npm run format` | Checks / fixes the JavaScript formatting |
+| `npm test` / `npm run coverage` | Vue tests / with a minimum of 99% |
+| `npm run build` | Compiles into `public/build` |
 
-Sem PHP na máquina, ponha `.husky/com-php.sh` na frente (`.husky/com-php.sh composer lint`): ele usa a imagem Docker
-`boilerplate-inertia-cobertura`. A criação da imagem está no `README.md`.
+Without PHP on the machine, put `.husky/with-php.sh` in front (`.husky/with-php.sh composer lint`): it uses the Docker image
+`boilerplate-inertia-coverage`. How to build the image is in `README.md`.
 
-## Lint, formatação e hooks
+## Lint, formatting and hooks
 
-- `pint.json`: preset `laravel`, sem `declare(strict_types=1)`. Os filtros das listas chegam da URL como texto e contam com
-  a conversão do PHP para `bool` e `int`.
-- `phpstan.neon.dist`: nível 8, sem baseline. O motivo de não ser o 9 está no arquivo.
-- `eslint.config.js`: `eslint-plugin-vue` (`flat/recommended`) sem avisos. Componente novo tem nome com duas palavras; os
-  de uma palavra que já existiam estão listados na configuração.
-- Husky em `.husky/`. O `.npmrc` tem `ignore-scripts=true`, então os hooks só ligam com `npm run prepare`:
+- `pint.json`: `laravel` preset, without `declare(strict_types=1)`. The list filters arrive from the URL as text and rely on
+  the PHP conversion to `bool` and `int`.
+- `phpstan.neon.dist`: level 8, no baseline. The reason for not being 9 is in the file.
+- `eslint.config.js`: `eslint-plugin-vue` (`flat/recommended`) without warnings. A new component has a two-word name; the
+  one-word ones that already existed are listed in the configuration.
+- Husky in `.husky/`. `.npmrc` has `ignore-scripts=true`, so the hooks are only enabled with `npm run prepare`:
   - `commit-msg`: Conventional Commits;
-  - `pre-commit`: ESLint, Prettier e Pint nos arquivos do commit;
-  - `pre-push`: lint, análise e cobertura, em JavaScript e PHP.
+  - `pre-commit`: ESLint, Prettier and Pint on the files of the commit;
+  - `pre-push`: lint, analysis and coverage, in JavaScript and PHP.
 
-## Git e publicação
+## Git and publishing
 
-- Branch principal: `master`. Trabalhe em branch com PR; a CI (`.github/workflows/ci.yml`) roda no PR.
-- Commits em português, no formato `tipo(escopo): descrição`.
-- Não há publicação automática.
-- Commit só de formatação entra em `.git-blame-ignore-revs`.
+- Main branch: `master`. Work on a branch with a PR; CI (`.github/workflows/ci.yml`) runs on the PR.
+- Commits in English, in the format `type(scope): description`.
+- There is no automatic publishing.
+- A formatting-only commit goes into `.git-blame-ignore-revs`.
 
-## Segurança
+## Security
 
-- Rota nova do painel entra no grupo `auth` de `routes/web.php`; da API, no grupo `auth:sanctum` de `routes/api.php`.
-- O que vai em `Inertia::render` fica legível no HTML da página: mande só o que a tela usa.
-- `.env` não é versionado. A `APP_KEY` de `phpunit.xml` serve só para os testes.
-- Os usuários do seed têm senha fraca de propósito. Não rode o seed em servidor público.
+- A new panel route goes into the `auth` group of `routes/web.php`; an API one, into the `auth:sanctum` group of
+  `routes/api.php`.
+- What goes into `Inertia::render` is readable in the HTML of the page: send only what the screen uses.
+- `.env` is not versioned. The `APP_KEY` in `phpunit.xml` is used by the tests only.
+- The seed users have weak passwords on purpose. Do not run the seed on a public server.
 
 ## Definition of Done
 
-- [ ] `composer lint`, `composer analyse` e `composer test:coverage` passam
-- [ ] `npm run lint`, `npm run format:check`, `npm run coverage` e `npm run build` passam
-- [ ] Tela alterada aberta no navegador, no tamanho de computador e de celular
-- [ ] Ação nova testada com e sem a permissão
-- [ ] Regra nova ou alterada descrita no `README.md`, com o arquivo onde mora
+- [ ] `composer lint`, `composer analyse` and `composer test:coverage` pass
+- [ ] `npm run lint`, `npm run format:check`, `npm run coverage` and `npm run build` pass
+- [ ] Changed screen opened in the browser, at computer and phone size
+- [ ] New action tested with and without the permission
+- [ ] New or changed rule described in `README.md`, with the file where it lives

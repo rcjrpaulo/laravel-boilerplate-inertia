@@ -2,110 +2,111 @@
 
 [![CI](https://github.com/rcjrpaulo/laravel-boilerplate-inertia/actions/workflows/ci.yml/badge.svg)](https://github.com/rcjrpaulo/laravel-boilerplate-inertia/actions/workflows/ci.yml)
 
-Boilerplate de painel administrativo com Laravel, Inertia e Vue 3, com o visual feito em Tailwind CSS 4.
-Já vem com login, cadastro de usuários, papéis (roles) e permissões, e uma API de autenticação com Laravel Sanctum.
+Admin panel boilerplate with Laravel, Inertia and Vue 3, styled with Tailwind CSS 4.
+It comes with login, user management, roles and permissions, and an authentication API with Laravel Sanctum.
+The interface is in Brazilian Portuguese.
 
-> Atualizado em dezembro de 2026 para as versões estáveis mais recentes de cada dependência.
+> Updated in December 2026 to the latest stable version of each dependency.
 
-## Telas
+## Screens
 
-Prints do projeto rodando localmente, com dados fictícios.
+Screenshots of the project running locally, with fictitious data.
 
-<img src="docs/prints/usuarios.png" alt="Lista de usuários com filtro e ações" width="800">
+<img src="docs/screenshots/users.png" alt="List of users with filter and actions" width="800">
 
-| Login | Novo usuário | Papéis e permissões | No celular |
+| Login | New user | Roles and permissions | On a phone |
 | --- | --- | --- | --- |
-| <img src="docs/prints/login.png" alt="Tela de login" height="300"> | <img src="docs/prints/novo-usuario.png" alt="Formulário de criação de usuário" height="300"> | <img src="docs/prints/permissoes.png" alt="Edição de um papel e das permissões dele" height="300"> | <img src="docs/prints/celular.png" alt="Lista de usuários no celular" height="300"> |
+| <img src="docs/screenshots/login.png" alt="Login screen" height="300"> | <img src="docs/screenshots/new-user.png" alt="Form to create a user" height="300"> | <img src="docs/screenshots/permissions.png" alt="Editing a role and its permissions" height="300"> | <img src="docs/screenshots/mobile.png" alt="List of users on a phone" height="300"> |
 
-## Destaques técnicos
+## Technical highlights
 
-- **Permissões que vêm do banco**: cada linha da tabela `permissions` vira um Gate, e toda ação do painel é conferida no
-  servidor. Criar uma permissão não exige código novo no controle de acesso.
-- **Uma classe por ação** em `app/Services`, com validação em Form Requests e controllers que só coordenam.
-- **Erros em um lugar só**: o mesmo `Handler` devolve aviso na tela (web) ou JSON (API), sem mostrar detalhe técnico fora
-  do ambiente local.
-- **Duas suítes de teste**, PHPUnit e Vitest, cada uma com mínimo de 99% de cobertura.
-- **Análise estática e lint**: Larastan no nível 8 sem baseline e ESLint com `eslint-plugin-vue` sem avisos.
+- **Permissions that come from the database**: each row of the `permissions` table becomes a Gate, and every panel action is
+  checked on the server. Creating a permission requires no new access control code.
+- **One class per action** in `app/Services`, with validation in Form Requests and controllers that only coordinate.
+- **Errors in a single place**: the same `Handler` returns a notice on the screen (web) or JSON (API), without showing
+  technical details outside the local environment.
+- **Two test suites**, PHPUnit and Vitest, each one with a minimum coverage of 99%.
+- **Static analysis and lint**: Larastan at level 8 without a baseline and ESLint with `eslint-plugin-vue` without warnings.
 
-As decisões de arquitetura, com o motivo de cada uma, estão em
+The architecture decisions, with the reason for each one, are in
 [`docs/agents/architecture.md`](docs/agents/architecture.md).
 
-## Stack e versões
+## Stack and versions
 
-| Camada | Tecnologia | Versão |
+| Layer | Technology | Version |
 | --- | --- | --- |
-| Linguagem | PHP | 8.6 (mínimo 8.4) |
+| Language | PHP | 8.6 (minimum 8.4) |
 | Backend | Laravel | 13 |
 | API tokens | Laravel Sanctum | 4 |
-| Ponte backend/frontend | Inertia (`inertia-laravel` + `@inertiajs/vue3`) | 3 |
-| Rotas no JavaScript | Ziggy | 2 |
+| Backend/frontend bridge | Inertia (`inertia-laravel` + `@inertiajs/vue3`) | 3 |
+| Routes in JavaScript | Ziggy | 2 |
 | Frontend | Vue | 3.5 |
 | Build | Vite (`laravel-vite-plugin` 3) | 8 |
-| CSS | Tailwind CSS (`@tailwindcss/vite`), sem Bootstrap nem jQuery | 4 |
-| Ícones | Lucide (`@lucide/vue`) | 1 |
-| Testes PHP | PHPUnit (cobertura com pcov) | 13 |
-| Testes JavaScript | Vitest + Vue Test Utils | 5 / 2 |
-| Qualidade | Pint, Larastan, ESLint, Prettier, Husky | 1 / 3 / 10 / 3 / 9 |
-| JavaScript | Node.js | 22 ou mais novo |
+| CSS | Tailwind CSS (`@tailwindcss/vite`), without Bootstrap or jQuery | 4 |
+| Icons | Lucide (`@lucide/vue`) | 1 |
+| PHP tests | PHPUnit (coverage with pcov) | 13 |
+| JavaScript tests | Vitest + Vue Test Utils | 5 / 2 |
+| Quality | Pint, Larastan, ESLint, Prettier, Husky | 1 / 3 / 10 / 3 / 9 |
+| JavaScript | Node.js | 22 or newer |
 
-As versões exatas estão em `composer.lock` e `package-lock.json`.
+The exact versions are in `composer.lock` and `package-lock.json`.
 
-## Como rodar
+## How to run
 
-Você precisa de PHP 8.4+ (com `pdo_sqlite` ou `pdo_mysql`, `mbstring`), Composer 2 e Node.js 22 ou mais novo.
+You need PHP 8.4+ (with `pdo_sqlite` or `pdo_mysql`, `mbstring`), Composer 2 and Node.js 22 or newer.
 
 ```bash
-# na raiz do projeto faça um arquivo .env com base no exemplo
+# in the project root, create a .env file based on the example
 $ cp .env.example .env
 
-# o padrão é SQLite (arquivo database/database.sqlite). Crie o arquivo:
+# the default is SQLite (file database/database.sqlite). Create the file:
 $ touch database/database.sqlite
-# para usar MySQL/MariaDB, troque DB_CONNECTION no .env e configure as credenciais do seu banco
+# to use MySQL/MariaDB, change DB_CONNECTION in .env and set the credentials of your database
 
-# instale as dependências PHP
+# install the PHP dependencies
 $ composer install
 
-# gere a chave para seu arquivo .env
+# generate the key for your .env file
 $ php artisan key:generate
 
-# configure o atalho do storage para a pasta public (fotos de perfil)
+# link the storage to the public folder (profile photos)
 $ php artisan storage:link
 
-# rode migrations e seeds
+# run migrations and seeds
 $ php artisan migrate:fresh --seed
 
-# instale as dependências javascript e gere os assets
+# install the javascript dependencies and build the assets
 $ npm install
 $ npm run build
 
-# inicie seu projeto
+# start your project
 $ php artisan serve
 
-# acesse: http://127.0.0.1:8000
+# open: http://127.0.0.1:8000
 ```
 
-Atalho: `composer setup` faz os passos acima de uma vez (menos o `serve`).
+Shortcut: `composer setup` does the steps above at once (except `serve`).
 
-Para desenvolver com recarregamento automático, rode `npm run dev` em outro terminal (ou `composer dev`, que sobe servidor, logs e Vite juntos).
+To develop with automatic reload, run `npm run dev` in another terminal (or `composer dev`, which starts server, logs and Vite together).
 
-Os arquivos gerados pelo Vite ficam em `public/build` e não vão para o git.
+The files generated by Vite go into `public/build` and are not committed to git.
 
-### Usuários criados pelo seed
+### Users created by the seed
 
-| E-mail | Senha | Papel |
+| Email | Password | Role |
 | --- | --- | --- |
-| `admin@admin.com` | `admin` | Administrador (todas as permissões) |
-| `client@client.com` | `client` | Cliente (nenhuma permissão) |
+| `admin@admin.com` | `admin` | Administrador (every permission) |
+| `client@client.com` | `client` | Cliente (no permission) |
 
-### Rodando com Docker (Laravel Sail)
+### Running with Docker (Laravel Sail)
 
-O `docker-compose.yml` usa o Laravel Sail com PHP 8.6, MariaDB 11, Redis e Selenium.
+`docker-compose.yml` uses Laravel Sail with PHP 8.6, MariaDB 11, Redis and Selenium.
 
 ```bash
 $ cp .env.example .env
-# no .env use: DB_CONNECTION=mariadb, DB_HOST=mariadb, DB_DATABASE=laravel, DB_USERNAME=sail, DB_PASSWORD=password, REDIS_HOST=redis
+# in .env use: DB_CONNECTION=mariadb, DB_HOST=mariadb, DB_DATABASE=laravel, DB_USERNAME=sail, DB_PASSWORD=password, REDIS_HOST=redis
 
-# instala a pasta vendor (o Sail vem pelo Composer) sem precisar de PHP na máquina
+# installs the vendor folder (Sail comes through Composer) without needing PHP on the machine
 $ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app composer:latest composer install --ignore-platform-reqs
 
 $ ./vendor/bin/sail up -d
@@ -115,148 +116,148 @@ $ ./vendor/bin/sail artisan migrate:fresh --seed
 $ ./vendor/bin/sail npm install
 $ ./vendor/bin/sail npm run build
 
-# acesse: http://localhost
+# open: http://localhost
 ```
 
-## Como testar
+## How to test
 
-Há duas suítes: PHP (PHPUnit) e JavaScript (Vitest + Vue Test Utils). As duas exigem **no mínimo 99% de cobertura** e falham abaixo disso.
+There are two suites: PHP (PHPUnit) and JavaScript (Vitest + Vue Test Utils). Both require **at least 99% coverage** and fail below that.
 
 ```bash
-# testes PHP (usam SQLite em memória, não precisam de .env nem de banco)
+# PHP tests (they use in-memory SQLite, no .env or database needed)
 $ php artisan test
 
-# testes PHP com cobertura (precisa da extensão pcov); falha se linhas, métodos ou classes ficarem abaixo de 99%
+# PHP tests with coverage (needs the pcov extension); fails if lines, methods or classes are below 99%
 $ composer test:coverage
 
-# testes JavaScript das páginas, layouts e componentes Vue
+# JavaScript tests of the Vue pages, layouts and components
 $ npm test
 
-# testes JavaScript com cobertura; falha se statements, branches, functions ou lines ficarem abaixo de 99%
+# JavaScript tests with coverage; fails if statements, branches, functions or lines are below 99%
 $ npm run test:coverage
 ```
 
-O que entra na conta da cobertura:
+What counts towards the coverage:
 
-| Suíte | Medido | Fora da conta (e por quê) |
+| Suite | Measured | Left out (and why) |
 | --- | --- | --- |
-| PHP | tudo em `app/` e `routes/` (incluindo as closures das rotas) | nada dentro dessas pastas; `config/`, `bootstrap/`, `database/` e `public/` não são medidos por serem configuração, migrations/seeders e arquivos de terceiros |
-| JavaScript | todos os `.vue` e `.js` de `resources/js` | só `resources/js/app.js`, que apenas inicializa o Inertia |
+| PHP | everything in `app/` and `routes/` (including the route closures) | nothing inside those folders; `config/`, `bootstrap/`, `database/` and `public/` are not measured because they are configuration, migrations/seeders and third-party files |
+| JavaScript | every `.vue` and `.js` in `resources/js` | only `resources/js/app.js`, which just starts Inertia |
 
-O mínimo do PHP fica em `tests/coverage-check.php` (chamado pelo script `test:coverage` do `composer.json`) e o do JavaScript em `vitest.config.js`.
+The PHP minimum is in `tests/coverage-check.php` (called by the `test:coverage` script in `composer.json`) and the JavaScript one in `vitest.config.js`.
 
-Sem PHP na máquina, dá para rodar com Docker. Crie a imagem uma vez:
+Without PHP on the machine, it can run with Docker. Build the image once:
 
 ```bash
-$ docker build -t boilerplate-inertia-cobertura -f Dockerfile.coverage .
-$ docker run --rm -v "$PWD":/app boilerplate-inertia-cobertura composer install
+$ docker build -t boilerplate-inertia-coverage -f Dockerfile.coverage .
+$ docker run --rm -v "$PWD":/app boilerplate-inertia-coverage composer install
 
-# testes PHP com cobertura
-$ docker run --rm -v "$PWD":/app boilerplate-inertia-cobertura
+# PHP tests with coverage
+$ docker run --rm -v "$PWD":/app boilerplate-inertia-coverage
 ```
 
-## Desenvolvimento
+## Development
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `composer lint` / `composer format` | Confere / corrige a formatação do PHP |
-| `composer analyse` | Análise estática com Larastan |
-| `composer test:coverage` | Testes PHP com cobertura mínima de 99% |
-| `npm run lint` / `npm run lint:fix` | ESLint no JavaScript e no Vue / com correção |
-| `npm run format:check` / `npm run format` | Confere / corrige a formatação do JavaScript |
-| `npm run coverage` | Testes Vue com cobertura mínima de 99% |
+| `composer lint` / `composer format` | Checks / fixes the PHP formatting |
+| `composer analyse` | Static analysis with Larastan |
+| `composer test:coverage` | PHP tests with a minimum coverage of 99% |
+| `npm run lint` / `npm run lint:fix` | ESLint on JavaScript and Vue / with fixes |
+| `npm run format:check` / `npm run format` | Checks / fixes the JavaScript formatting |
+| `npm run coverage` | Vue tests with a minimum coverage of 99% |
 
-Ligue os hooks do Git uma vez, depois de clonar (o `.npmrc` não deixa o npm fazer isso sozinho):
+Enable the Git hooks once, after cloning (`.npmrc` does not let npm do it by itself):
 
 ```bash
 $ npm ci && npm run prepare
 ```
 
-Eles conferem a mensagem do commit (Conventional Commits), os arquivos alterados e, no push, lint, análise e cobertura.
-Sem PHP na máquina, os hooks usam a imagem Docker criada acima. O mesmo vale para os comandos do Composer:
-`.husky/com-php.sh composer lint`.
+They check the commit message (Conventional Commits), the changed files and, on push, lint, analysis and coverage.
+Without PHP on the machine, the hooks use the Docker image built above. The same goes for the Composer commands:
+`.husky/with-php.sh composer lint`.
 
-Arquitetura, convenções de teste e regras para quem contribui (pessoas e agentes de IA): [`AGENTS.md`](AGENTS.md).
+Architecture, test conventions and rules for contributors (people and AI agents): [`AGENTS.md`](AGENTS.md).
 
-## Regras de negócio
+## Business rules
 
-Resumo do que o sistema faz hoje. Cada regra aponta para o código onde ela está.
+Summary of what the system does today. Each rule points to the code where it is.
 
-### Entrar, sair e cadastro (web)
+### Logging in, logging out and registration (web)
 
-- Só quem está logado abre o dashboard e as telas de usuários e papéis. Visitante é mandado para `/login` (`routes/web.php`, grupo `auth`).
-- Quem já está logado não abre login, cadastro nem recuperação de senha: vai para o dashboard (`routes/auth.php`, middleware `guest`).
-- Login pede e-mail válido e senha. Depois de **5 tentativas erradas** com o mesmo e-mail e IP, o login fica bloqueado por um tempo, mesmo com a senha certa. Um login certo zera a contagem (`app/Http/Requests/Auth/LoginRequest.php`).
-- Depois do login a pessoa volta para a tela que tentou abrir, ou vai para o dashboard (`AuthenticatedSessionController`).
-- Cadastro pede nome (até 255 letras), e-mail válido e único, senha com no mínimo 8 caracteres e confirmação igual. Quem se cadastra recebe o papel **Cliente** e já entra logado (`RegisteredUserController`, `Role::defaultId()`).
-- "Esqueci a senha" manda um link por e-mail só para e-mails cadastrados. A nova senha precisa do token do link, ter 8 caracteres e confirmação (`PasswordResetLinkController`, `NewPasswordController`).
-- Verificação de e-mail: o link é assinado e só vale para o próprio usuário; o reenvio é limitado a 6 por minuto (`VerifyEmailController`, `routes/auth.php`).
-- Confirmar senha: confere a senha do usuário logado e guarda o horário na sessão (`ConfirmablePasswordController`).
+- Only logged-in users open the dashboard and the user and role screens. A guest is sent to `/login` (`routes/web.php`, `auth` group).
+- Whoever is already logged in does not open login, registration or password recovery: they go to the dashboard (`routes/auth.php`, `guest` middleware).
+- Login asks for a valid email and a password. After **5 wrong attempts** with the same email and IP, login is blocked for a while, even with the right password. A correct login resets the count (`app/Http/Requests/Auth/LoginRequest.php`).
+- After the login the person goes back to the screen they tried to open, or to the dashboard (`AuthenticatedSessionController`).
+- Registration asks for a name (up to 255 letters), a valid and unique email, a password with at least 8 characters and a matching confirmation. Whoever registers gets the **Cliente** role and comes in already logged in (`RegisteredUserController`, `Role::defaultId()`).
+- "Forgot my password" sends a link by email only to registered emails. The new password needs the token of the link, 8 characters and a confirmation (`PasswordResetLinkController`, `NewPasswordController`).
+- Email verification: the link is signed and is only valid for the user themselves; resending is limited to 6 per minute (`VerifyEmailController`, `routes/auth.php`).
+- Confirm password: checks the password of the logged-in user and stores the time in the session (`ConfirmablePasswordController`).
 
-### Papéis e permissões
+### Roles and permissions
 
-- Todo usuário tem um papel. Cada papel tem uma lista de permissões (`app/Models/User.php`, `Role.php`, `Permission.php`).
-- As 8 permissões são: criar, ver, atualizar e deletar **usuários** (`create_users`, `read_users`, `update_users`, `delete_users`) e o mesmo para **papéis** (`create_roles`, `read_roles`, `update_roles`, `delete_roles`) (`database/seeders/PermissionSeeder.php`).
-- O seed cria o papel **Administrador** com todas as permissões e o papel **Cliente** sem nenhuma (`PermissionRoleSeeder`).
-- Cada permissão do banco vira um Gate automaticamente. O usuário passa se o papel dele tem aquela permissão. Usuário sem papel (papel deletado) não tem nenhuma permissão (`AppServiceProvider::registerPermissionGates`).
-- Quem pode o quê (`UserController` e `RoleController`):
+- Every user has one role. Each role has a list of permissions (`app/Models/User.php`, `Role.php`, `Permission.php`).
+- The 8 permissions are: create, read, update and delete **users** (`create_users`, `read_users`, `update_users`, `delete_users`) and the same for **roles** (`create_roles`, `read_roles`, `update_roles`, `delete_roles`) (`database/seeders/PermissionSeeder.php`).
+- The seed creates the **Administrador** role with every permission and the **Cliente** role with none (`PermissionRoleSeeder`).
+- Each permission in the database automatically becomes a Gate. The user passes if their role has that permission. A user without a role (deleted role) has no permission at all (`AppServiceProvider::registerPermissionGates`).
+- Who can do what (`UserController` and `RoleController`):
 
-| Ação | Permissão exigida |
+| Action | Required permission |
 | --- | --- |
-| Listar e ver usuários | `read_users` |
-| Abrir a tela de criar e criar usuário | `create_users` |
-| Abrir a tela de editar e atualizar usuário (inclusive trocar a foto pelo modal) | `update_users` |
-| Deletar usuário | `delete_users` |
-| Listar e ver papéis | `read_roles` |
-| Abrir a tela de criar e criar papel | `create_roles` |
-| Abrir a tela de editar e atualizar papel | `update_roles` |
-| Deletar papel | `delete_roles` |
-| Trocar as permissões de um papel | `update_roles` |
+| List and show users | `read_users` |
+| Open the create screen and create a user | `create_users` |
+| Open the edit screen and update a user (including changing the photo in the modal) | `update_users` |
+| Delete a user | `delete_users` |
+| List and show roles | `read_roles` |
+| Open the create screen and create a role | `create_roles` |
+| Open the edit screen and update a role | `update_roles` |
+| Delete a role | `delete_roles` |
+| Change the permissions of a role | `update_roles` |
 
-- O dashboard só exige estar logado.
-- Quem não tem a permissão volta para a tela anterior com uma mensagem de erro e nada é alterado (`app/Exceptions/Handler.php`).
+- The dashboard only requires being logged in.
+- Whoever does not have the permission goes back to the previous screen with an error message and nothing is changed (`app/Exceptions/Handler.php`).
 
-### Usuários
+### Users
 
-- Criar usuário exige nome, e-mail, papel e senha; a foto é opcional e precisa ser um arquivo (`StoreUserRequest`).
-- Atualizar usuário aceita qualquer campo vazio (`UpdateUserRequest`). Senha vazia mantém a senha atual; sem foto nova a foto atual é mantida (`UpdateUserService`).
-- A senha é sempre guardada criptografada e nunca é enviada para a tela nem para a API (`StoreUserService`, `User::$hidden`).
-- A foto fica em `storage/app/public/files/user/{id}` e é mostrada por `/storage/...`. Ao trocar a foto, a antiga é apagada; ao deletar o usuário, a foto também é apagada (`UpdateUserService`, `DestroyUserService`, `User::getPhotoUrlAttribute`).
-- A lista de usuários filtra por nome, mostra 20 por página e aceita `items_per_page` e `pagination=0` (sem paginar) (`ListUserService`).
-- Na lista, o usuário logado não vê o botão de deletar a si mesmo (`resources/js/Pages/User/Index.vue`).
-- E-mail repetido ao criar usuário pelo painel não é validado antes: o banco recusa e a tela mostra "Oops ! Houve um problema ao tentar criar usuário".
+- Creating a user requires name, email, role and password; the photo is optional and must be a file (`StoreUserRequest`).
+- Updating a user accepts any empty field (`UpdateUserRequest`). An empty password keeps the current one; without a new photo the current photo is kept (`UpdateUserService`).
+- The password is always stored hashed and is never sent to the screen or to the API (`StoreUserService`, `User::$hidden`).
+- The photo is kept in `storage/app/public/files/user/{id}` and shown through `/storage/...`. When the photo is changed, the old one is deleted; when the user is deleted, the photo is deleted too (`UpdateUserService`, `DestroyUserService`, `User::getPhotoUrlAttribute`).
+- The user list filters by name, shows 20 per page and accepts `items_per_page` and `pagination=0` (no pagination) (`ListUserService`).
+- In the list, the logged-in user does not see the button to delete themselves (`resources/js/Pages/User/Index.vue`).
+- A repeated email when creating a user in the panel is not validated beforehand: the database refuses it and the screen shows "Oops ! Houve um problema ao tentar criar usuário" (there was a problem creating the user).
 
-### Papéis
+### Roles
 
-- Criar papel exige nome e label em texto; ao atualizar os dois são opcionais (`StoreRoleRequest`, `UpdateRoleRequest`).
-- Deletar papel é "soft delete": ele some das telas, as permissões ligadas a ele são removidas e os usuários daquele papel ficam sem permissão nenhuma (`DestroyRolesService`).
-- A tela de editar papel mostra as permissões agrupadas (Usuários, Grupos) e salva exatamente as que estiverem marcadas (`RoleController::edit` e `updatePermissions`).
-- A lista de papéis filtra por label e pagina como a de usuários (`ListRolesService`).
+- Creating a role requires name and label as text; when updating, both are optional (`StoreRoleRequest`, `UpdateRoleRequest`).
+- Deleting a role is a soft delete: it disappears from the screens, the permissions linked to it are removed and the users with that role are left without any permission (`DestroyRolesService`).
+- The edit role screen shows the permissions grouped (Usuários, Grupos) and saves exactly the ones that are checked (`RoleController::edit` and `updatePermissions`).
+- The role list filters by label and is paginated like the user one (`ListRolesService`).
 
 ### API (`/api/auth`)
 
-- `POST /api/auth/register`: nome, e-mail válido e único e senha. Cria o usuário com o papel **Cliente** e devolve os dados dele (não devolve token).
-- `POST /api/auth/login`: e-mail e senha. Devolve um token do Sanctum. Credenciais erradas devolvem 422.
-- `GET /api/auth/user`, `POST /api/auth/logout` e `POST /api/auth/logout-all-devices` exigem o token (`Authorization: Bearer ...`). O logout apaga só o token usado; o "todos os dispositivos" apaga todos os tokens do usuário.
-- Limite de 600 requisições por minuto (`bootstrap/app.php`).
-- Erros da API sempre vêm em JSON no formato `{"error": ...}`: 401 sem token, 422 com os erros de validação, 404 para rota que não existe, 405 para método errado, 429 acima do limite de requisições e 500 com "Houve um erro inesperado" para o resto (`Handler::renderForApi`).
+- `POST /api/auth/register`: name, valid and unique email and password. Creates the user with the **Cliente** role and returns their data (it does not return a token).
+- `POST /api/auth/login`: email and password. Returns a Sanctum token. Wrong credentials return 422.
+- `GET /api/auth/user`, `POST /api/auth/logout` and `POST /api/auth/logout-all-devices` require the token (`Authorization: Bearer ...`). Logout deletes only the token in use; "all devices" deletes every token of the user.
+- Limit of 600 requests per minute (`bootstrap/app.php`).
+- API errors always come as JSON in the format `{"error": ...}`: 401 without a token, 422 with the validation errors, 404 for a route that does not exist, 405 for the wrong method, 429 above the request limit and 500 with "Houve um erro inesperado" (there was an unexpected error) for everything else (`Handler::renderForApi`).
 
-### Erros e mensagens
+### Errors and messages
 
-- Na web, qualquer erro (inclusive falta de permissão e página que não existe) volta para a tela anterior com uma mensagem vermelha. Fora do ambiente local o detalhe técnico não aparece: vale a mensagem amigável do serviço ("Oops ! Houve um problema ao tentar ...") ou "Houve um erro inesperado" (`Handler::renderForWeb`).
-- Para avisar o usuário de propósito, o código lança `WebResponseNotifyClientException` (web) ou `ApiResponseNotifyClientException` (API, com o status HTTP no código da exceção).
-- Mensagens de sucesso, aviso e erro são mostradas pelo layout a partir de `session()->flash('success' | 'warning' | 'error')` (`HandleInertiaRequests`, `resources/js/Layouts/Authenticated.vue`).
-- Se `BOOTBOX_URL_API` e `BOOTBOX_TOKEN_API` estiverem preenchidos, os erros inesperados são enviados para esse serviço de monitoramento, com usuário, URL e dados da requisição. Se o serviço estiver fora do ar, o sistema segue normalmente (`StoreExceptionsService`).
+- On the web, any error (including lack of permission and a page that does not exist) goes back to the previous screen with a red message. Outside the local environment the technical detail does not appear: what is shown is the friendly message of the service ("Oops ! Houve um problema ao tentar ...") or "Houve um erro inesperado" (`Handler::renderForWeb`).
+- To warn the user on purpose, the code throws `WebResponseNotifyClientException` (web) or `ApiResponseNotifyClientException` (API, with the HTTP status in the exception code).
+- Success, warning and error messages are shown by the layout from `session()->flash('success' | 'warning' | 'error')` (`HandleInertiaRequests`, `resources/js/Layouts/Authenticated.vue`).
+- If `BOOTBOX_URL_API` and `BOOTBOX_TOKEN_API` are filled in, unexpected errors are sent to that monitoring service, with user, URL and request data. If the service is down, the system goes on normally (`StoreExceptionsService`).
 
-## Coleção do Insomnia
+## Insomnia collection
 
-Em `docs/Insomnia_2021-06-23.json` há uma coleção com as chamadas da API de autenticação (`/api/auth/...`) para importar no Insomnia.
+`docs/Insomnia_2021-06-23.json` has a collection with the calls of the authentication API (`/api/auth/...`) to import into Insomnia.
 
-## Features do Boilerplate
+## Boilerplate features
 <ul>
-    <li>Backend com Services, Form Requests com padrão de projeto já feito</li>
+    <li>Backend with Services and Form Requests, with the design pattern already in place</li>
     <li>
-        Pacotes para gerar migrations, models e factories a partir de banco existente
+        Packages to generate migrations, models and factories from an existing database
         <ul>
             <li><a href="https://github.com/kitloong/laravel-migrations-generator">laravel-migrations-generator</a> (<b>php artisan migrate:generate</b>)</li>
             <li><a href="https://github.com/reliese/laravel">Reliese Laravel Model Generator</a> (<b>php artisan code:models</b>)</li>
@@ -267,48 +268,48 @@ Em `docs/Insomnia_2021-06-23.json` há uma coleção com as chamadas da API de a
         Laravel Sail <a href="https://laravel.com/docs/13.x/sail">Link</a>
     </li>
     <li>
-        Laravel Sanctum pronto para uso (rotas feitas no api.php). Feito os métodos de cadastrar, logar, deslogar, deslogar de todos os dispositivos e retornar usuário logado <a href="https://laravel.com/docs/13.x/sanctum">Link</a>
+        Laravel Sanctum ready to use (routes in api.php), with the methods to register, log in, log out, log out from all devices and return the logged-in user <a href="https://laravel.com/docs/13.x/sanctum">Link</a>
     </li>
     <li>
-        Autenticação com Laravel Breeze (telas de login, cadastro, recuperação de senha e verificação de e-mail já instaladas com Inertia/Vue) <a href="https://laravel.com/docs/13.x/starter-kits">Link</a>
+        Authentication with Laravel Breeze (login, registration, password recovery and email verification screens already installed with Inertia/Vue) <a href="https://laravel.com/docs/13.x/starter-kits">Link</a>
     </li>
     <li>
         Debug Bar <a href="https://github.com/fruitcake/laravel-debugbar">Link</a>
     </li>
     <li>
-        Gerando erro ao acessar relacionamento sem eager loading <a href="https://laravel.com/docs/13.x/eloquent-relationships#preventing-lazy-loading">Link</a>
+        Raises an error when a relation is accessed without eager loading <a href="https://laravel.com/docs/13.x/eloquent-relationships#preventing-lazy-loading">Link</a>
     </li>
     <li>
-        Painel próprio em Tailwind CSS 4, com menu que recolhe no computador e abre por cima no celular (resources/js/Layouts/Authenticated.vue) <a href="https://tailwindcss.com/docs">Link</a>
+        Its own panel in Tailwind CSS 4, with a menu that collapses on a computer and opens over the page on a phone (resources/js/Layouts/Authenticated.vue) <a href="https://tailwindcss.com/docs">Link</a>
     </li>
     <li>
-        Instalado o pacote predis e configurado database.php para rodar com redis facilmente
+        predis package installed and database.php configured to run with redis easily
     </li>
     <li>
-        Resources traduzidos para pt_BR (Form Requests e outras mensagens), na pasta <b>lang/</b>
+        Resources translated to pt_BR (Form Requests and other messages), in the <b>lang/</b> folder
     </li>
     <li>
-        Tratando todos os erros por meio do Handler.php (app/Exceptions/Handler.php, registrado em bootstrap/app.php)
+        Every error handled through Handler.php (app/Exceptions/Handler.php, registered in bootstrap/app.php)
     </li>
     <li>
-        Componente vue (resources/js/Components/Alert.vue) já integrado ao layout para mostrar as mensagens do tipo success, error e warning (session()->flash('error', 'mensagem de erro'))
+        Vue component (resources/js/Components/Alert.vue) already integrated into the layout to show success, error and warning messages (session()->flash('error', 'error message'))
     </li>
     <li>
-        Fazendo os Gates de permissões automático no AppServiceProvider.php por meio da tabela permissions (@can e $this->authorize)
+        Permission Gates created automatically in AppServiceProvider.php from the permissions table (@can and $this->authorize)
     </li>
     <li>
-        Factories e Seeders de Users, Roles e Permissions feitas
+        Factories and Seeders of Users, Roles and Permissions
     </li>
     <li>
-        Testes de Features feitos de autenticação, Users, Roles e API
+        Feature tests of authentication, Users, Roles and the API
     </li>
     <li>
-        Exemplo de Storage (salvando e apagando) feito na atualização e criação de usuário (salvando ou trocando foto de perfil do usuário)
+        Storage example (saving and deleting) when updating and creating a user (saving or changing the profile photo)
     </li>
     <li>
-        Exemplo de relacionamento many-to-many feito no RoleController (na tela de atualizar Papel) para associar permissões a um papel ($role->permissions()->sync($arrayDePermissions))
+        Many-to-many relation example in RoleController (on the update role screen) to link permissions to a role ($role->permissions()->sync($arrayOfPermissions))
     </li>
     <li>
-        Exemplo de paginação feita com Tailwind CSS (resources/js/Shared/Pagination.vue), podendo alterar número de itens por página e filtro por nome ou label
+        Pagination example with Tailwind CSS (resources/js/Shared/Pagination.vue), where the number of items per page and the filter by name or label can be changed
     </li>
 </ul>

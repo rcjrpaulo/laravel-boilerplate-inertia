@@ -1,31 +1,32 @@
-# Testes
+# Tests
 
-Duas suítes, as duas com mínimo de 99% de cobertura.
+Two suites, both with a minimum coverage of 99%.
 
-| Suíte | Pasta | O que cobre |
+| Suite | Folder | What it covers |
 | --- | --- | --- |
-| PHPUnit | `tests/Feature` | Rota inteira: permissão, validação, banco, foto, aviso e JSON da API |
-| PHPUnit | `tests/Unit` | Models, serviços, provider e seeders |
-| Vitest | `tests/js` | Telas, layouts e componentes Vue, sem servidor |
+| PHPUnit | `tests/Feature` | The whole route: permission, validation, database, photo, notice and API JSON |
+| PHPUnit | `tests/Unit` | Models, services, provider and seeders |
+| Vitest | `tests/js` | Vue screens, layouts and components, without a server |
 
 ```bash
 composer test                                # PHP
-php artisan test --filter=UserControllerTest # uma classe ou um teste
+php artisan test --filter=UserControllerTest # one class or one test
 npm test                                     # Vue
-npx vitest run tests/js/user-pages.test.js   # um arquivo
+npx vitest run tests/js/user-pages.test.js   # one file
 ```
 
 ## PHP
 
-- SQLite em memória, `Storage::fake` para foto, `Http::fake` para o Bootbox. Nada de rede nem de `.env`.
-- Nome em português: `test_sem_data_de_criacao_o_rotulo_fica_vazio`.
-- Toda ação do painel é testada com e sem a permissão. Sem ela, confira também que o banco não mudou.
-- O mínimo está em `tests/coverage-check.php` e vale para linhas, métodos e classes de `app/` e `routes/`.
+- In-memory SQLite, `Storage::fake` for photos, `Http::fake` for Bootbox. No network and no `.env`.
+- Names in English: `test_without_a_creation_date_the_label_is_empty`.
+- Every panel action is tested with and without the permission. Without it, also check that the database did not change.
+- The minimum is in `tests/coverage-check.php` and applies to the lines, methods and classes of `app/` and `routes/`.
 
 ## Vue
 
-- Monte com `mountWith()` de `tests/js/helpers.js`: ele troca `$inertia`, `route()` e `<inertia-link>` por dublês.
-- Teste o que a pessoa vê e faz: preencha, clique e confira o texto ou a chamada ao `$inertia`.
-- O mínimo está em `vitest.config.js`. Só `app.js`, que inicia o Inertia, fica fora.
+- Mount with `mountWith()` from `tests/js/helpers.js`: it replaces `$inertia`, `route()` and `<inertia-link>` with stand-ins.
+- Test what the person sees and does: fill in, click and check the text or the call to `$inertia`. The text is checked in
+  Portuguese, as the user reads it.
+- The minimum is in `vitest.config.js`. Only `app.js`, which starts Inertia, is left out.
 
-Não use `@codeCoverageIgnore`, `v8 ignore` nem tire arquivo da conta para passar.
+Do not use `@codeCoverageIgnore` or `v8 ignore`, and do not take a file out of the count, to pass.

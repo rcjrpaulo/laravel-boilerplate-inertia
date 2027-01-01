@@ -1,22 +1,22 @@
-# Banco de dados
+# Database
 
-SQLite em `database/database.sqlite` por padrão; MariaDB com o Sail. O código precisa funcionar nos dois.
+SQLite at `database/database.sqlite` by default; MariaDB with Sail. The code has to work on both.
 
 ```
-users n--1 roles n--n permissions     (tabela permission_role)
+users n--1 roles n--n permissions     (permission_role table)
 users 1--n personal_access_tokens     (Sanctum)
 ```
 
-- `roles` e `permissions` usam `SoftDeletes`. Papel apagado some dos relacionamentos: `$user->role` vira nulo, então use
+- `roles` and `permissions` use `SoftDeletes`. A deleted role disappears from the relations: `$user->role` becomes null, so use
   `$user->role?->...`.
-- `users` tem a coluna `deleted_at`, mas o model não usa `SoftDeletes`: apagar usuário remove a linha.
-- `users.email` é único no banco. O cadastro valida antes; a criação e a edição pelo painel, não.
-- `permissions` alimenta os Gates na subida da aplicação. Sem a tabela, nenhum Gate é criado e nada quebra.
+- `users` has the `deleted_at` column, but the model does not use `SoftDeletes`: deleting a user removes the row.
+- `users.email` is unique in the database. Registration validates it beforehand; creating and editing in the panel do not.
+- `permissions` feeds the Gates when the application starts. Without the table, no Gate is created and nothing breaks.
 
-## Mudanças
+## Changes
 
-- Migration já publicada não é editada: crie outra (exemplo:
+- A published migration is not edited: create another one (example:
   `2026_12_24_000000_add_expires_at_to_personal_access_tokens_table.php`).
-- Mudou a tabela, mude junto a factory, `$fillable` e o seeder.
-- Permissão nova entra em `PermissionSeeder`; `PermissionRoleSeeder` dá todas ao primeiro papel.
-- `php artisan migrate:fresh --seed` apaga o banco local. Rode só quando a pessoa pedir.
+- When the table changes, change the factory, `$fillable` and the seeder with it.
+- A new permission goes into `PermissionSeeder`; `PermissionRoleSeeder` gives all of them to the first role.
+- `php artisan migrate:fresh --seed` erases the local database. Run it only when the person asks.
