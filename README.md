@@ -313,3 +313,7 @@ Summary of what the system does today. Each rule points to the code where it is.
         Pagination example with Tailwind CSS (resources/js/Shared/Pagination.vue), where the number of items per page and the filter by name or label can be changed
     </li>
 </ul>
+
+## License
+
+[MIT](LICENSE).
