@@ -25,24 +25,24 @@ export default [
     },
     {
         files: ['resources/js/**/*.{js,vue}'],
-        // route() global vem da diretiva @routes (Ziggy) em resources/views/app.blade.php
+        // The global route() comes from the @routes directive (Ziggy) in resources/views/app.blade.php
         languageOptions: { globals: { ...globals.browser, route: 'readonly' } },
         rules: {
             'no-console': 'error',
-            // As tags do projeto são kebab-case (<inertia-link>, <page-header>)
+            // The tags of the project are kebab-case (<inertia-link>, <page-header>)
             'vue/component-name-in-template-casing': ['error', 'kebab-case', { registeredComponentsOnly: false }],
             'vue/multi-word-component-names': [
                 'error',
                 {
-                    // Nomes herdados do Laravel Breeze ou já usados nas telas. Componente novo: duas palavras.
+                    // Names inherited from Laravel Breeze or already used on the screens. New component: two words.
                     ignores: ['Alert', 'Button', 'Card', 'Checkbox', 'Dropdown', 'Input', 'Label', 'Pagination'],
                 },
             ],
         },
     },
     {
-        // Páginas e layouts nunca viram tag com o nome do arquivo: a página é resolvida pelo servidor
-        // (Inertia::render('User/Index')) e o layout é importado com outro nome.
+        // Pages and layouts never become a tag with the file name: the page is resolved by the server
+        // (Inertia::render('User/Index')) and the layout is imported under another name.
         files: ['resources/js/Pages/**/*.vue', 'resources/js/Layouts/**/*.vue'],
         rules: { 'vue/multi-word-component-names': 'off' },
     },

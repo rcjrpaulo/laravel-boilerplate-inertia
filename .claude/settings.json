@@ -13,11 +13,11 @@
             "Bash(composer analyse)",
             "Bash(composer test)",
             "Bash(composer test:coverage)",
-            "Bash(.husky/com-php.sh composer lint)",
-            "Bash(.husky/com-php.sh composer format)",
-            "Bash(.husky/com-php.sh composer analyse)",
-            "Bash(.husky/com-php.sh composer test)",
-            "Bash(.husky/com-php.sh composer test:coverage)"
+            "Bash(.husky/with-php.sh composer lint)",
+            "Bash(.husky/with-php.sh composer format)",
+            "Bash(.husky/with-php.sh composer analyse)",
+            "Bash(.husky/with-php.sh composer test)",
+            "Bash(.husky/with-php.sh composer test:coverage)"
         ]
     }
 }

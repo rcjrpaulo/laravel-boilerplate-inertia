@@ -1,4 +1,4 @@
-# O PHP é formatado pelo Pint; o Blade e a documentação ficam como estão
+# PHP is formatted by Pint; Blade and the documentation stay as they are
 vendor
 node_modules
 public

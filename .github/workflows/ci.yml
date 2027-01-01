@@ -12,15 +12,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verificar:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # PHP 8.5 porque o pcov ainda não tem versão publicada que compile no 8.6.
-      # O pcov.directory é necessário: o padrão dele olha só para app/.
+      # PHP 8.5 because pcov has no published version that compiles on 8.6 yet.
+      # pcov.directory is needed: by default it only looks at app/.
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'

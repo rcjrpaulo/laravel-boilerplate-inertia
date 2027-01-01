@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "rcjrpaulo/laravel-boilerplate-inertia",
     "type": "project",
-    "description": "Boilerplate Laravel + Inertia + Vue 3 com Tailwind CSS, Sanctum, usuários, papéis e permissões.",
+    "description": "Laravel + Inertia + Vue 3 boilerplate with Tailwind CSS, Sanctum, users, roles and permissions.",
     "keywords": ["laravel", "framework", "inertia", "vue", "boilerplate"],
     "license": "MIT",
     "require": {

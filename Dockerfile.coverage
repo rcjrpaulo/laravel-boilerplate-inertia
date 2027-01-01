@@ -1,5 +1,5 @@
-# Imagem só para medir a cobertura dos testes (composer test:coverage).
-# Usa PHP 8.5 porque, em dezembro de 2026, o pcov ainda não tem versão estável para o PHP 8.6.
+# Image used only to measure test coverage (composer test:coverage).
+# It uses PHP 8.5 because, as of December 2026, pcov has no stable version for PHP 8.6 yet.
 FROM php:8.5-cli
 
 RUN apt-get update \

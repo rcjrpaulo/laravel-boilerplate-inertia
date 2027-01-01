@@ -2,7 +2,7 @@ import vue from '@vitejs/plugin-vue';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-// Testes dos componentes, layouts e páginas Vue (resources/js) com cobertura mínima de 99%.
+// Tests of the Vue components, layouts and pages (resources/js) with a minimum coverage of 99%.
 export default defineConfig({
     plugins: [vue()],
     resolve: {
@@ -18,7 +18,7 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             include: ['resources/js/**/*.{js,vue}'],
-            // app.js só inicializa o Inertia (createInertiaApp + plugins), não tem regra do projeto
+            // app.js only starts Inertia (createInertiaApp + plugins), it has no project rule
             exclude: ['resources/js/app.js'],
             reporter: ['text', 'text-summary'],
             reportsDirectory: 'coverage',

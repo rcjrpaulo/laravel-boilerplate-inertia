@@ -10,12 +10,12 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
         }),
-        // Resolve as páginas em resources/js/Pages automaticamente (sem SSR).
+        // Resolves the pages in resources/js/Pages automatically (no SSR).
         inertia({ ssr: false }),
         vue({
             template: {
                 transformAssetUrls: {
-                    // URLs absolutas (/dist, /images...) apontam para a pasta public e não são reescritas.
+                    // Absolute URLs (/dist, /images...) point to the public folder and are not rewritten.
                     base: null,
                     includeAbsolute: false,
                 },
